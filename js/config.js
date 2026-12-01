@@ -16,9 +16,8 @@ export const APP_CONFIG = {
   currentPhaseTitle: 'Fase 1: O caos no PetShop',
 
   // URL base do Cloudflare Worker (sem barra final).
-  // Exemplo: 'https://bytecraft-telemetry.seuusuario.workers.dev'
   // Pode ser sobrescrita temporariamente no Painel Admin para testes.
-  workerBaseUrl: '',
+  workerBaseUrl: 'https://bytecraft-telemetry.maryh-abad.workers.dev',
 
   endpoints: {
     events: '/api/events',

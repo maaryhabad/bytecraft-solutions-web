@@ -3,15 +3,13 @@ main = "src/index.js"
 compatibility_date = "2024-11-01"
 
 [vars]
-# Liste as origens permitidas separadas por vírgula (ex.: seu GitHub Pages e localhost)
-# Use "*" apenas durante testes iniciais, depois restrinja para o domínio do seu GitHub Pages.
-ALLOWED_ORIGINS = "*"
+# Origens permitidas separadas por vírgula (GitHub Pages + testes locais)
+ALLOWED_ORIGINS = "https://maaryhabad.github.io,http://localhost:8080,http://127.0.0.1:8080"
 
-# Após rodar `npx wrangler d1 create bytecraft-db`, substitua o database_id abaixo:
 [[d1_databases]]
 binding = "DB"
 database_name = "bytecraft-db"
-database_id = "SUBSTITUA_PELO_DATABASE_ID_DO_CLOUDFLARE_D1"
+database_id = "552ee003-9492-48ff-a63f-705100c048f0"
 
 # Configure o segredo da chave admin com:
 # npx wrangler secret put ADMIN_KEY
