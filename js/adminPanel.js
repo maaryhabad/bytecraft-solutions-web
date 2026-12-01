@@ -75,6 +75,7 @@ export class AdminPanel {
 
     this.filters = {
       source: 'all',
+      fase: '',
       etapa: '',
       tipoEvento: '',
       categoriaErro: '',
@@ -211,16 +212,17 @@ export class AdminPanel {
   }
 
   getFilteredData() {
-    const { source, etapa, tipoEvento, categoriaErro, search } = this.filters;
+    const { source, fase, etapa, tipoEvento, categoriaErro, search } = this.filters;
     const q = (search || '').trim().toLowerCase();
 
     const filteredEvents = this.dataset.events.filter((ev) => {
       if (source !== 'all' && ev.source !== source) return false;
+      if (fase && ev.fase !== fase) return false;
       if (etapa && ev.etapa !== etapa) return false;
       if (tipoEvento && ev.tipoEvento !== tipoEvento) return false;
       if (categoriaErro && ev.categoriaErro !== categoriaErro) return false;
       if (q) {
-        const hay = `${ev.sessionId} ${ev.etapa} ${ev.tipoEvento} ${ev.categoriaErro || ''} ${ev.descricaoErro || ''}`.toLowerCase();
+        const hay = `${ev.sessionId} ${ev.fase || ''} ${ev.etapa} ${ev.tipoEvento} ${ev.categoriaErro || ''} ${ev.descricaoErro || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -250,11 +252,11 @@ export class AdminPanel {
       '====================================================================',
       `Gerado em: ${new Date().toISOString()}`,
       `Modo de coleta: ${this.dataset.remoteConnected ? 'Cloudflare D1 + Mescla Local' : 'Local (localStorage)'}`,
-      `Filtros ativos: origem=${this.filters.source}, etapa=${this.filters.etapa || 'todas'}, evento=${this.filters.tipoEvento || 'todos'}`,
+      `Filtros ativos: origem=${this.filters.source}, fase=${this.filters.fase || 'todas'}, etapa=${this.filters.etapa || 'todas'}, evento=${this.filters.tipoEvento || 'todos'}`,
       '',
       '1. INDICADORES CONSOLIDADOS (KPIs)',
       `   - Sessões registradas: ${k.totalSessions}`,
-      `   - Conclusão da Fase 1 ("O caos no PetShop"): ${k.completedSessions} (${k.phaseCompletionRate}%)`,
+      `   - Sessões que concluíram ao menos 1 fase: ${k.completedSessions} (${k.phaseCompletionRate}%)`,
       `   - Total de eventos analisados: ${k.totalEvents}`,
       `   - Tempo médio por sessão: ${formatDuration(k.avgSessionDurationMs)}`,
       `   - Dicas abertas no Caderno: ${k.totalHints} (média ${k.avgHintsPerSession} por sessão)`,
@@ -263,18 +265,25 @@ export class AdminPanel {
       `     * Alto contraste: ${k.accessibility.highContrastSessions} sessões`,
       `     * Aumento de fonte: ${k.accessibility.largeFontSessions} sessões`,
       '',
-      '2. MÉTRICAS POR ETAPA',
+      '2. MÉTRICAS POR FASE',
     ];
 
+    for (const ph of k.phaseMetrics || []) {
+      lines.push(
+        `   - ${ph.title}: conclusão ${ph.completionRate}% (${ph.completedSessions}/${ph.activeSessions} sessões) | erros: ${ph.errorsCount} | dicas: ${ph.hintsCount}`
+      );
+    }
+
+    lines.push('', '3. MÉTRICAS POR ETAPA (CONSOLIDADO)');
     for (const st of k.stageMetrics) {
       lines.push(
-        `   - ${st.label}: conclusão ${st.completionRate}% (${st.completedSessions} sessões) | ` +
+        `   - ${st.label}: conclusão ${st.completionRate}% (${st.completedSessions} conclusões) | ` +
           `tentativas médias até acerto: ${st.avgAttemptsToSuccess} | erros: ${st.errorsCount} | ` +
           `dicas: ${st.hintsCount} | tempo médio: ${formatDuration(st.avgDurationMs)}`
       );
     }
 
-    lines.push('', '3. CATEGORIAS DE ERROS PEDAGÓGICOS');
+    lines.push('', '4. CATEGORIAS DE ERROS PEDAGÓGICOS');
     for (const [cat, count] of Object.entries(k.errorDistribution)) {
       lines.push(`   - ${APP_CONFIG.errorCategories[cat] || cat}: ${count}`);
     }
@@ -481,6 +490,16 @@ export class AdminPanel {
                 <option value="local_storage" ${this.filters.source === 'local_storage' ? 'selected' : ''}>LocalStorage</option>
               </select>
 
+              <select id="filter-fase" aria-label="Filtrar fase">
+                <option value="">Fase: Todas</option>
+                ${APP_CONFIG.phases
+                  .map(
+                    (ph) =>
+                      `<option value="${ph.id}" ${this.filters.fase === ph.id ? 'selected' : ''}>${escapeHtml(ph.shortTitle)}</option>`
+                  )
+                  .join('')}
+              </select>
+
               <select id="filter-stage" aria-label="Filtrar etapa">
                 <option value="">Etapa: Todas</option>
                 ${APP_CONFIG.stages
@@ -545,12 +564,12 @@ export class AdminPanel {
         <article class="kpi-card">
           <span class="kpi-label">Sessões Registradas</span>
           <strong class="kpi-value">${k.totalSessions}</strong>
-          <small>${k.completedSessions} concluíram a Fase 1</small>
+          <small>${k.completedSessions} concluíram ao menos 1 fase</small>
         </article>
         <article class="kpi-card">
           <span class="kpi-label">Taxa de Conclusão</span>
           <strong class="kpi-value">${k.phaseCompletionRate}%</strong>
-          <small>Fase 1: O caos no PetShop</small>
+          <small>Fases 1, 2 e 3 consolidadas</small>
         </article>
         <article class="kpi-card">
           <span class="kpi-label">Tempo Médio / Sessão</span>
@@ -572,6 +591,40 @@ export class AdminPanel {
           <strong class="kpi-value">${k.accessibility.usageRate}%</strong>
           <small>Contraste: ${k.accessibility.highContrastSessions} • Fonte: ${k.accessibility.largeFontSessions}</small>
         </article>
+      </section>
+
+      <section class="admin-section" style="margin-bottom: 1rem;">
+        <h3>Desempenho por Fase</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fase</th>
+                <th>Sessões Ativas</th>
+                <th>Conclusões</th>
+                <th>Taxa de Conclusão</th>
+                <th>Erros</th>
+                <th>Dicas</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(k.phaseMetrics || [])
+                .map(
+                  (ph) => `
+                <tr>
+                  <td><strong>${escapeHtml(ph.title)}</strong></td>
+                  <td>${ph.activeSessions}</td>
+                  <td>${ph.completedSessions}</td>
+                  <td>${ph.completionRate}%</td>
+                  <td>${ph.errorsCount}</td>
+                  <td>${ph.hintsCount}</td>
+                </tr>
+              `
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <div class="admin-two-col">
@@ -688,6 +741,7 @@ export class AdminPanel {
             <tr>
               <th>Data/Hora</th>
               <th>Sessão</th>
+              <th>Fase</th>
               <th>Etapa</th>
               <th>Evento</th>
               <th>Categoria / Detalhe</th>
@@ -702,6 +756,7 @@ export class AdminPanel {
               <tr>
                 <td>${formatDateTime(ev.timestamp)}</td>
                 <td><code>${escapeHtml(ev.sessionId)}</code></td>
+                <td>${escapeHtml(ev.fase || 'fase_1_petshop')}</td>
                 <td>${escapeHtml(ev.etapa)}</td>
                 <td><span class="badge badge-neutral">${escapeHtml(APP_CONFIG.eventLabels[ev.tipoEvento] || ev.tipoEvento)}</span></td>
                 <td>
@@ -774,6 +829,10 @@ export class AdminPanel {
     // Filtros
     this.root.querySelector('#filter-source').addEventListener('change', (e) => {
       this.filters.source = e.target.value;
+      this.render();
+    });
+    this.root.querySelector('#filter-fase').addEventListener('change', (e) => {
+      this.filters.fase = e.target.value;
       this.render();
     });
     this.root.querySelector('#filter-stage').addEventListener('change', (e) => {

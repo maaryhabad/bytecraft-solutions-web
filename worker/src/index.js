@@ -47,16 +47,22 @@ const STAGE_ORDER = [
 const STAGE_LABELS = {
   reuniao_chefe: 'Reunião com o Chefe',
   caderno: 'Caderno do Trainee',
-  heranca_classes: '1. Herança e Classes',
+  heranca_classes: '1. Modelagem & Hierarquia',
   atributos_metodos: '2. Atributos e Métodos',
   encapsulamento: '3. Encapsulamento',
   refatoracao: '4. Refatoração POO',
 };
 
+const PHASE_LIST = [
+  { id: 'fase_1_petshop', title: 'Fase 1: O caos no PetShop' },
+  { id: 'fase_2_pagamentos', title: 'Fase 2: O Labirinto dos Pagamentos' },
+  { id: 'fase_3_clinica', title: 'Fase 3: A Crise na Clínica Vida+' },
+];
+
 const ERROR_CATEGORY_LABELS = {
-  heranca_especializacao: 'Herança e Especialização',
+  heranca_especializacao: 'Herança, Abstração e Especialização',
   encapsulamento_visibilidade: 'Encapsulamento e Visibilidade',
-  refatoracao_duplicacao: 'Refatoração e Duplicação',
+  refatoracao_duplicacao: 'Refatoração, Acoplamento e Duplicação',
   outro: 'Outro Conceito',
 };
 
@@ -355,6 +361,7 @@ async function handlePostEvents(request, env, corsHeaders) {
 }
 
 async function queryMetricsAndRecords(searchParams, env) {
+  const fase = sanitizeText(searchParams.get('fase'), 50);
   const etapa = sanitizeText(searchParams.get('etapa'), 40);
   const tipoEvento = sanitizeText(searchParams.get('tipoEvento'), 40);
   const categoriaErro = sanitizeText(searchParams.get('categoriaErro'), 40);
@@ -367,6 +374,10 @@ async function queryMetricsAndRecords(searchParams, env) {
   const whereClauses = [];
   const binds = [];
 
+  if (fase) {
+    whereClauses.push('fase = ?');
+    binds.push(fase);
+  }
   if (etapa) {
     whereClauses.push('etapa = ?');
     binds.push(etapa);
@@ -503,10 +514,25 @@ function computeKpis(sessions, events) {
     }
   }
 
+  const phaseMetrics = PHASE_LIST.map((phase) => {
+    const pEvents = events.filter((e) => e.fase === phase.id);
+    const activeSet = new Set(pEvents.map((e) => e.sessionId));
+    const doneSet = new Set(pEvents.filter((e) => e.tipoEvento === 'phase_completed').map((e) => e.sessionId));
+    return {
+      fase: phase.id,
+      title: phase.title,
+      activeSessions: activeSet.size,
+      completedSessions: doneSet.size,
+      completionRate: activeSet.size > 0 ? Number(((doneSet.size / activeSet.size) * 100).toFixed(1)) : 0,
+      errorsCount: pEvents.filter((e) => e.tipoEvento === 'attempt_error').length,
+      hintsCount: pEvents.filter((e) => e.tipoEvento === 'hint_opened').length,
+    };
+  });
+
   const stageMetrics = STAGE_ORDER.map((stageId) => {
     const stageEvents = events.filter((e) => e.etapa === stageId);
     const completionType = stageId === 'reuniao_chefe' ? 'meeting_completed' : 'attempt_success';
-    const completedSet = new Set(stageEvents.filter((e) => e.tipoEvento === completionType).map((e) => e.sessionId));
+    const completedSet = new Set(stageEvents.filter((e) => e.tipoEvento === completionType).map((e) => `${e.sessionId}:${e.fase}`));
     const attemptsToSuccess = stageEvents
       .filter((e) => e.tipoEvento === 'attempt_success' && typeof e.tentativaNum === 'number')
       .map((e) => e.tentativaNum);
@@ -520,7 +546,7 @@ function computeKpis(sessions, events) {
       etapa: stageId,
       label: STAGE_LABELS[stageId] || stageId,
       completedSessions: completedSet.size,
-      completionRate: totalSessions > 0 ? Number(((completedSet.size / totalSessions) * 100).toFixed(1)) : 0,
+      completionRate: totalSessions > 0 ? Number(((Math.min(completedSet.size, totalSessions) / totalSessions) * 100).toFixed(1)) : 0,
       avgAttemptsToSuccess:
         attemptsToSuccess.length > 0
           ? Number((attemptsToSuccess.reduce((a, b) => a + b, 0) / attemptsToSuccess.length).toFixed(2))
@@ -551,6 +577,7 @@ function computeKpis(sessions, events) {
       usageRate: totalSessions > 0 ? Number(((sessionsWithAnyAccessibility / totalSessions) * 100).toFixed(1)) : 0,
     },
     errorDistribution,
+    phaseMetrics,
     stageMetrics,
   };
 }
@@ -613,7 +640,7 @@ function buildTxtReport(data) {
     '',
     '1. RESUMO EXECUTIVO',
     `   - Total de sessões registradas: ${k.totalSessions}`,
-    `   - Sessões que concluíram a Fase 1: ${k.completedSessions} (${k.phaseCompletionRate}%)`,
+    `   - Sessões que concluíram ao menos 1 fase: ${k.completedSessions} (${k.phaseCompletionRate}%)`,
     `   - Total de eventos coletados: ${k.totalEvents}`,
     `   - Tempo médio de sessão: ${formatDuration(k.avgSessionDurationMs)}`,
     `   - Total de dicas abertas: ${k.totalHints} (média ${k.avgHintsPerSession}/sessão)`,
@@ -622,18 +649,25 @@ function buildTxtReport(data) {
     `     * Alto contraste: ${k.accessibility.highContrastSessions} sessões`,
     `     * Aumento de fonte: ${k.accessibility.largeFontSessions} sessões`,
     '',
-    '2. DESEMPENHO POR ETAPA (FASE 1: O CAOS NO PETSHOP)',
+    '2. DESEMPENHO POR FASE',
   ];
 
+  for (const ph of k.phaseMetrics || []) {
+    lines.push(
+      `   - ${ph.title}: conclusão ${ph.completionRate}% (${ph.completedSessions}/${ph.activeSessions} sessões) | erros: ${ph.errorsCount} | dicas: ${ph.hintsCount}`
+    );
+  }
+
+  lines.push('', '3. DESEMPENHO POR ETAPA (CONSOLIDADO)');
   for (const st of k.stageMetrics) {
     lines.push(
-      `   - ${st.label}: conclusão ${st.completionRate}% (${st.completedSessions} sessões) | ` +
+      `   - ${st.label}: conclusão ${st.completionRate}% (${st.completedSessions} conclusões) | ` +
         `média tentativas até acerto: ${st.avgAttemptsToSuccess} | erros: ${st.errorsCount} | ` +
         `dicas: ${st.hintsCount} | tempo médio: ${formatDuration(st.avgDurationMs)}`
     );
   }
 
-  lines.push('', '3. ERROS PEDAGÓGICOS POR CATEGORIA');
+  lines.push('', '4. ERROS PEDAGÓGICOS POR CATEGORIA');
   for (const [cat, count] of Object.entries(k.errorDistribution)) {
     lines.push(`   - ${ERROR_CATEGORY_LABELS[cat] || cat}: ${count}`);
   }

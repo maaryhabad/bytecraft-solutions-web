@@ -1,12 +1,12 @@
 /**
- * ByteCraft Solutions — Orquestrador Principal da Aplicação
+ * ByteCraft Solutions — Orquestrador Principal da Aplicação (Fases 1, 2 e 3)
  *
  * Conecta:
  * - Cenário 3D (OfficeScene3D)
- * - Motor Pedagógico de POO (OopEngine)
+ * - Motor Pedagógico de POO (OopEngine — 3 fases completas)
  * - Telemetria e Persistência (TelemetryService)
  * - Painel Admin (AdminPanel — Ctrl + Shift + A)
- * - HUD, Acessibilidade (alto contraste / fonte ampliada) e Modais
+ * - HUD, Seletor de Fases, Acessibilidade e Modais
  */
 
 import { APP_CONFIG } from './config.js';
@@ -36,17 +36,14 @@ class ByteCraftApp {
     this.telemetry = new TelemetryService();
     this.engine = new OopEngine(this.telemetry, () => this.handleEngineStateChange());
 
-    this.activeModal = null; // 'welcome' | 'meeting' | 'notebook' | 'workstation' | 'victory' | 'admin'
+    this.activeModal = null;
     this.previousModalBeforeNotebook = null;
-    this.notebookTab = 'briefing'; // 'briefing' | 'uml' | 'hints'
+    this.notebookTab = 'briefing';
     this.notebookHintStage = 'heranca_classes';
     this.selectedStage2MemberId = null;
-    this.stageFeedback = {
-      heranca_classes: null,
-      atributos_metodos: null,
-      encapsulamento: null,
-      refatoracao: null,
-    };
+
+    // Feedback isolado por fase e etapa
+    this.stageFeedbackByPhase = {};
     this.accessibility = { highContrast: false, largeFont: false };
     this.nearestStation = null;
 
@@ -56,15 +53,29 @@ class ByteCraftApp {
     this.initAdminPanel();
     this.bindGlobalControls();
 
-    // Registra início da sessão automaticamente
     this.telemetry.trackSessionStart();
+    this.syncSceneProgress(false);
     this.renderHud();
     this.openModal('welcome');
+  }
+
+  getPhaseFeedbackMap() {
+    const pid = this.engine.getCurrentPhaseId();
+    if (!this.stageFeedbackByPhase[pid]) {
+      this.stageFeedbackByPhase[pid] = {
+        heranca_classes: null,
+        atributos_metodos: null,
+        encapsulamento: null,
+        refatoracao: null,
+      };
+    }
+    return this.stageFeedbackByPhase[pid];
   }
 
   cacheDom() {
     this.dom = {
       sceneContainer: document.getElementById('scene-container'),
+      hudPhaseSwitcher: document.getElementById('hud-phase-switcher'),
       hudProgressPills: document.getElementById('hud-progress-pills'),
       hudMissionHint: document.getElementById('hud-mission-hint'),
       proximityBar: document.getElementById('proximity-prompt'),
@@ -144,6 +155,39 @@ class ByteCraftApp {
     );
   }
 
+  switchPhase(phaseId, openMeetingImmediately = false) {
+    if (!this.engine.setCurrentPhase(phaseId)) return;
+    this.selectedStage2MemberId = null;
+    const data = this.engine.getPhaseData();
+    this.syncSceneProgress(false);
+    this.renderHud();
+
+    if (openMeetingImmediately) {
+      this.openModal('meeting');
+      this.showToast(`Iniciando ${data.title}!`, 'info');
+    } else if (this.activeModal && this.activeModal !== 'admin' && this.activeModal !== 'welcome') {
+      this.closeAllModals();
+      this.showToast(`Projeto alternado para ${data.title}.`, 'info');
+    } else {
+      this.showToast(`Projeto ativo: ${data.title}.`, 'info');
+    }
+  }
+
+  syncSceneProgress(celebrate = false) {
+    if (!this.scene3d) return;
+    const st = this.engine.getState();
+    this.scene3d.updateProgress(
+      {
+        phaseId: this.engine.getCurrentPhaseId(),
+        meetingCompleted: st.meetingCompleted,
+        completedTechnicalCount: this.engine.getCompletedTechnicalCount(),
+        phaseCompleted: st.phaseCompleted,
+        completedStages: st.completedStages,
+      },
+      celebrate
+    );
+  }
+
   bindGlobalControls() {
     this.dom.btnOpenNotebook.addEventListener('click', () => {
       this.openNotebook('briefing');
@@ -199,9 +243,7 @@ class ByteCraftApp {
       });
     }
 
-    // Atalhos globais de teclado
     window.addEventListener('keydown', (e) => {
-      // Acesso discreto ao Painel Admin: Ctrl + Shift + A
       if (e.ctrlKey && e.shiftKey && e.code === 'KeyA') {
         e.preventDefault();
         if (this.adminPanel.isOpen) {
@@ -229,7 +271,6 @@ class ByteCraftApp {
         return;
       }
 
-      // Tecla C abre/fecha Caderno quando não está digitando em input
       const tag = document.activeElement?.tagName;
       if (
         e.code === 'KeyC' &&
@@ -260,7 +301,9 @@ class ByteCraftApp {
       this.dom.proximityBar.classList.add('hidden');
       return;
     }
-    this.dom.proximityLabel.textContent = station.label;
+    const data = this.engine.getPhaseData();
+    this.dom.proximityLabel.textContent =
+      station.id === 'meeting' ? `Sala de Reunião (${data.clientName})` : station.label;
     this.dom.proximityBtn.textContent = `[E] ${station.actionHint}`;
     this.dom.proximityBar.classList.remove('hidden');
   }
@@ -275,9 +318,10 @@ class ByteCraftApp {
       return;
     }
     if (stationId === 'workstation') {
+      const data = this.engine.getPhaseData();
       if (!this.engine.getState().meetingCompleted) {
         this.showToast(
-          'Passe primeiro na Sala de Reunião para ouvir o briefing do Chefe Carlos e da Dona Helena!',
+          `Passe primeiro na Sala de Reunião para ouvir o briefing de ${data.clientName}!`,
           'warning'
         );
         this.openModal('meeting');
@@ -290,14 +334,8 @@ class ByteCraftApp {
   }
 
   handleEngineStateChange() {
-    const st = this.engine.getState();
     this.renderHud();
-    this.scene3d.updateProgress({
-      meetingCompleted: st.meetingCompleted,
-      completedTechnicalCount: this.engine.getCompletedTechnicalCount(),
-      phaseCompleted: st.phaseCompleted,
-      completedStages: st.completedStages,
-    });
+    this.syncSceneProgress(false);
   }
 
   showToast(message, tone = 'info') {
@@ -373,10 +411,37 @@ class ByteCraftApp {
   }
 
   // ---------------------------------------------------------------------------
-  // HUD Superior
+  // HUD Superior (Seletor de Fases + Progresso da Fase Atual)
   // ---------------------------------------------------------------------------
   renderHud() {
     const st = this.engine.getState();
+    const data = this.engine.getPhaseData();
+    const allPhases = this.engine.getAllPhasesStatus();
+
+    this.dom.hudPhaseSwitcher.innerHTML = allPhases
+      .map(
+        (ph) => `
+        <button
+          type="button"
+          class="phase-tab ${ph.isCurrent ? 'active' : ''} ${ph.phaseCompleted ? 'done' : ''}"
+          data-switch-phase="${ph.id}"
+          title="${escapeHtml(ph.title)} — ${escapeHtml(ph.clientName)}"
+        >
+          <span class="phase-num">${ph.phaseCompleted ? '✓' : `F${ph.number}`}</span>
+          <span class="phase-short">${escapeHtml(ph.shortTitle.replace(/^Fase \d+:\s*/, ''))}</span>
+        </button>
+      `
+      )
+      .join('');
+
+    this.dom.hudPhaseSwitcher.querySelectorAll('[data-switch-phase]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.switchPhase;
+        if (targetId !== this.engine.getCurrentPhaseId()) {
+          this.switchPhase(targetId, false);
+        }
+      });
+    });
 
     this.dom.hudProgressPills.innerHTML = APP_CONFIG.stages
       .map((stage) => {
@@ -392,12 +457,15 @@ class ByteCraftApp {
       .join('');
 
     if (!st.meetingCompleted) {
-      this.dom.hudMissionHint.textContent = 'Próximo passo: Vá à Sala de Reunião falar com o Chefe Carlos.';
+      this.dom.hudMissionHint.textContent = `${data.shortTitle}: Vá à Sala de Reunião falar com o Chefe.`;
     } else if (!st.phaseCompleted) {
       const techDone = this.engine.getCompletedTechnicalCount();
-      this.dom.hudMissionHint.textContent = `Estação de Trabalho: ${techDone}/4 etapas de POO resolvidas.`;
+      this.dom.hudMissionHint.textContent = `${data.shortTitle} • ${techDone}/4 etapas resolvidas`;
     } else {
-      this.dom.hudMissionHint.textContent = 'Fase 1 concluída! O PetShop Patinhas Felizes foi salvo com POO.';
+      const nextId = this.engine.getNextPhaseId();
+      this.dom.hudMissionHint.textContent = nextId
+        ? `${data.shortTitle} concluída! Avance para a próxima fase no topo.`
+        : 'Todas as 3 fases concluídas! Parabéns, Dev POO!';
     }
   }
 
@@ -415,7 +483,7 @@ class ByteCraftApp {
         <header class="modal-header">
           <div>
             <p class="modal-kicker">Sala de Reunião • ${escapeHtml(data.title)}</p>
-            <h2 id="meeting-title">Briefing com o Chefe e Cliente</h2>
+            <h2 id="meeting-title">Briefing — ${escapeHtml(data.clientName)}</h2>
           </div>
           <button type="button" class="icon-btn" id="meeting-close" aria-label="Fechar reunião">✕</button>
         </header>
@@ -467,17 +535,9 @@ class ByteCraftApp {
     this.dom.meetingModal.querySelector('#meeting-next').addEventListener('click', () => {
       const res = this.engine.advanceMeetingStep();
       if (res.completed) {
-        this.scene3d.updateProgress(
-          {
-            meetingCompleted: true,
-            completedTechnicalCount: this.engine.getCompletedTechnicalCount(),
-            phaseCompleted: this.engine.getState().phaseCompleted,
-            completedStages: this.engine.getState().completedStages,
-          },
-          true
-        );
+        this.syncSceneProgress(true);
         this.closeAllModals();
-        this.showToast('Missão aceita! Caminhando para a Estação de Trabalho...', 'success');
+        this.showToast(`Missão aceita (${data.shortTitle})! Caminhando para a Estação de Trabalho...`, 'success');
         this.scene3d.focusStation('workstation');
       } else {
         this.renderMeetingModal();
@@ -499,7 +559,7 @@ class ByteCraftApp {
       <div class="modal-card notebook-card" role="dialog" aria-modal="true" aria-labelledby="notebook-title">
         <header class="modal-header">
           <div>
-            <p class="modal-kicker">Guia de Apoio Pedagógico • Atalho C</p>
+            <p class="modal-kicker">Guia de Apoio Pedagógico • ${escapeHtml(data.title)}</p>
             <h2 id="notebook-title">Caderno do Trainee</h2>
           </div>
           <div class="header-actions-inline">
@@ -537,12 +597,11 @@ class ByteCraftApp {
               </ul>
 
               <div class="concept-cheatsheet">
-                <h4>Resumo Rápido de POO</h4>
+                <h4>Conceitos-Chave desta Fase</h4>
                 <div class="cheatsheet-grid">
-                  <div><strong>Herança:</strong> Relação "É-UM" (subclasses herdam da superclasse).</div>
-                  <div><strong>Polimorfismo:</strong> Mesmo método (<code>emitirSom()</code>), comportamentos especializados.</div>
-                  <div><strong>Encapsulamento:</strong> <code>-</code> privado, <code>#</code> protegido, <code>+</code> público.</div>
-                  <div><strong>Refatoração:</strong> Melhorar a estrutura sem perder integridade e sem duplicação.</div>
+                  ${data.cheatsheet
+                    .map((c) => `<div><strong>${escapeHtml(c.term)}:</strong> ${escapeHtml(c.desc)}</div>`)
+                    .join('')}
                 </div>
               </div>
             </div>
@@ -554,7 +613,7 @@ class ByteCraftApp {
             this.notebookTab === 'uml'
               ? `
             <div class="notebook-panel">
-              <p class="uml-intro">Este diagrama se atualiza automaticamente conforme você modela as classes, atributos, métodos e visibilidades na Estação de Trabalho.</p>
+              <p class="uml-intro">Este diagrama se atualiza automaticamente conforme você resolve a ${escapeHtml(data.shortTitle)} na Estação de Trabalho.</p>
               <div class="uml-diagram">
                 ${this.renderUmlBox(uml.classes[0], true)}
                 <div class="uml-connector" aria-hidden="true">
@@ -665,7 +724,7 @@ class ByteCraftApp {
       <div class="uml-box ${isBase ? 'uml-base' : 'uml-sub'} ${cls.hierarchyConfirmed ? 'confirmed' : ''}">
         <div class="uml-box-header">
           <strong>${escapeHtml(cls.name)}</strong>
-          <span>${isBase ? '«superclasse»' : 'extends Animal'}</span>
+          <span>${escapeHtml(cls.stereotype)}</span>
         </div>
         <div class="uml-box-section">
           <small>Atributos</small>
@@ -688,9 +747,10 @@ class ByteCraftApp {
   }
 
   // ---------------------------------------------------------------------------
-  // Modal 3: Estação de Trabalho — Terminal de POO (4 Etapas)
+  // Modal 3: Estação de Trabalho — Terminal de POO (4 Etapas por Fase)
   // ---------------------------------------------------------------------------
   renderWorkstationModal() {
+    const data = this.engine.getPhaseData();
     const st = this.engine.getState();
     const activeStage = ['heranca_classes', 'atributos_metodos', 'encapsulamento', 'refatoracao'].includes(st.activeStage)
       ? st.activeStage
@@ -702,8 +762,8 @@ class ByteCraftApp {
       <div class="modal-card workstation-card" role="dialog" aria-modal="true" aria-labelledby="ws-title">
         <header class="modal-header">
           <div>
-            <p class="modal-kicker">Estação de Trabalho • ByteCraft IDE</p>
-            <h2 id="ws-title">Terminal de POO — O caos no PetShop</h2>
+            <p class="modal-kicker">Estação de Trabalho • ByteCraft IDE • ${escapeHtml(data.clientName)}</p>
+            <h2 id="ws-title">Terminal de POO — ${escapeHtml(data.title)}</h2>
           </div>
           <div class="header-actions-inline">
             <button type="button" class="btn btn-secondary btn-sm" id="ws-open-hints">Dicas & UML</button>
@@ -711,7 +771,7 @@ class ByteCraftApp {
           </div>
         </header>
 
-        <div class="ws-stepper" role="tablist" aria-label="Etapas da Fase 1">
+        <div class="ws-stepper" role="tablist" aria-label="Etapas da fase atual">
           ${techStages
             .map((stage) => {
               const done = Boolean(st.completedStages[stage.id]);
@@ -757,16 +817,17 @@ class ByteCraftApp {
     if (activeStage === 'refatoracao') this.bindStage4Events();
   }
 
-  // --- Etapa 1: Herança e Classes ---
+  // --- Etapa 1 ---
   renderStage1Content() {
     const data = this.engine.getPhaseData();
     const st = this.engine.getState();
-    const fb = this.stageFeedback.heranca_classes;
+    const fb = this.getPhaseFeedbackMap().heranca_classes;
+    const labels = data.stageCopy.s1RoleLabels;
 
     return `
       <div class="stage-intro">
-        <h3>Etapa 1: Modelagem de Herança e Classes</h3>
-        <p>Classifique cada entidade do PetShop segundo a relação <strong>"É-UM"</strong>: defina qual é a <strong>Classe Base</strong>, quais são <strong>Subclasses de Animal</strong> e quais <strong>não devem herdar de Animal</strong>.</p>
+        <h3>${escapeHtml(data.stageCopy.s1Title)}</h3>
+        <p>${escapeHtml(data.stageCopy.s1Desc)}</p>
       </div>
 
       ${fb ? this.renderFeedbackBox(fb) : ''}
@@ -782,9 +843,9 @@ class ByteCraftApp {
                   <small>${escapeHtml(ent.hint)}</small>
                 </div>
                 <div class="role-toggle-group" role="group" aria-label="Papel de ${escapeHtml(ent.label)}">
-                  <button type="button" class="choice-pill ${chosen === 'base' ? 'selected' : ''}" data-s1-entity="${ent.id}" data-s1-role="base">Classe Base</button>
-                  <button type="button" class="choice-pill ${chosen === 'subclass' ? 'selected' : ''}" data-s1-entity="${ent.id}" data-s1-role="subclass">Subclasse de Animal</button>
-                  <button type="button" class="choice-pill ${chosen === 'external' ? 'selected' : ''}" data-s1-entity="${ent.id}" data-s1-role="external">Não herda</button>
+                  <button type="button" class="choice-pill ${chosen === 'base' ? 'selected' : ''}" data-s1-entity="${ent.id}" data-s1-role="base">${escapeHtml(labels.base)}</button>
+                  <button type="button" class="choice-pill ${chosen === 'subclass' ? 'selected' : ''}" data-s1-entity="${ent.id}" data-s1-role="subclass">${escapeHtml(labels.subclass)}</button>
+                  <button type="button" class="choice-pill ${chosen === 'external' ? 'selected' : ''}" data-s1-entity="${ent.id}" data-s1-role="external">${escapeHtml(labels.external)}</button>
                 </div>
               </article>
             `;
@@ -793,9 +854,9 @@ class ByteCraftApp {
       </div>
 
       <div class="stage-footer-bar">
-        <span class="stage-status-chip">${st.completedStages.heranca_classes ? '✔ Etapa concluída' : 'Selecione o papel das 6 entidades e valide'}</span>
+        <span class="stage-status-chip">${st.completedStages.heranca_classes ? '✔ Etapa concluída' : 'Classifique as 6 entidades e valide'}</span>
         <div class="footer-right-group">
-          <button type="button" class="btn btn-primary" id="btn-validate-s1">Validar Hierarquia</button>
+          <button type="button" class="btn btn-primary" id="btn-validate-s1">Validar Modelagem</button>
           ${st.completedStages.heranca_classes ? '<button type="button" class="btn btn-success" id="btn-next-from-s1">Avançar para Etapa 2 →</button>' : ''}
         </div>
       </div>
@@ -803,35 +864,26 @@ class ByteCraftApp {
   }
 
   bindStage1Events() {
+    const fbMap = this.getPhaseFeedbackMap();
     this.dom.workstationModal.querySelectorAll('[data-s1-entity]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const fb = this.engine.assignStage1Role(btn.dataset.s1Entity, btn.dataset.s1Role);
-        if (fb) {
-          this.stageFeedback.heranca_classes = fb;
-        }
+        if (fb) fbMap.heranca_classes = fb;
         this.renderWorkstationModal();
       });
     });
 
     this.dom.workstationModal.querySelector('#btn-validate-s1').addEventListener('click', () => {
       const res = this.engine.validateStage1();
-      this.stageFeedback.heranca_classes = {
+      fbMap.heranca_classes = {
         type: res.passed ? 'success' : 'error',
-        title: res.passed ? 'Hierarquia de Classes Validada!' : 'Revise a Hierarquia de Herança',
+        title: res.passed ? 'Modelagem Validada!' : 'Revise a Modelagem',
         message: res.summary,
         details: res.issues?.map((i) => i.text) || [],
         validationMs: res.validationMs,
       };
       if (res.passed) {
-        this.scene3d.updateProgress(
-          {
-            meetingCompleted: true,
-            completedTechnicalCount: this.engine.getCompletedTechnicalCount(),
-            phaseCompleted: this.engine.getState().phaseCompleted,
-            completedStages: this.engine.getState().completedStages,
-          },
-          true
-        );
+        this.syncSceneProgress(true);
         this.showToast('Etapa 1 concluída! Servidor #1 estabilizado no escritório 3D.', 'success');
       }
       this.renderWorkstationModal();
@@ -846,17 +898,17 @@ class ByteCraftApp {
     }
   }
 
-  // --- Etapa 2: Atributos e Métodos ---
+  // --- Etapa 2 ---
   renderStage2Content() {
     const data = this.engine.getPhaseData();
     const st = this.engine.getState();
-    const fb = this.stageFeedback.atributos_metodos;
+    const fb = this.getPhaseFeedbackMap().atributos_metodos;
     const unassigned = data.stage2Members.filter((m) => !st.stage2Assignments[m.id]);
 
     return `
       <div class="stage-intro">
-        <h3>Etapa 2: Atribuição de Atributos e Métodos</h3>
-        <p>Associe cada atributo ou método à classe correta. <strong>Dica:</strong> clique em um cartão e depois na classe destino — ou use os botões rápidos em cada cartão. Atribuições incompatíveis exibem explicação pedagógica imediata!</p>
+        <h3>${escapeHtml(data.stageCopy.s2Title)}</h3>
+        <p>${escapeHtml(data.stageCopy.s2Desc)}</p>
       </div>
 
       ${fb ? this.renderFeedbackBox(fb) : ''}
@@ -882,7 +934,7 @@ class ByteCraftApp {
                       ${data.stage2Classes
                         .map(
                           (cls) =>
-                            `<button type="button" class="mini-target-btn" data-quick-member="${m.id}" data-quick-class="${cls.id}">${escapeHtml(cls.id)}</button>`
+                            `<button type="button" class="mini-target-btn" data-quick-member="${m.id}" data-quick-class="${cls.id}" title="${escapeHtml(cls.label)}">${escapeHtml(cls.id.replace(/^Pagamento/, '').replace(/^ProfissionalSaude$/, 'Profiss.').replace(/^MetodoPagamento$/, 'Metodo'))}</button>`
                         )
                         .join('')}
                     </div>
@@ -937,10 +989,11 @@ class ByteCraftApp {
   }
 
   bindStage2Events() {
+    const fbMap = this.getPhaseFeedbackMap();
     const attemptAssign = (memberId, classId) => {
       const res = this.engine.assignStage2Member(memberId, classId);
       this.selectedStage2MemberId = null;
-      this.stageFeedback.atributos_metodos = {
+      fbMap.atributos_metodos = {
         type: res.accepted ? 'success' : 'error',
         title: res.title,
         message: res.message,
@@ -974,23 +1027,15 @@ class ByteCraftApp {
 
     this.dom.workstationModal.querySelector('#btn-validate-s2').addEventListener('click', () => {
       const res = this.engine.validateStage2();
-      this.stageFeedback.atributos_metodos = {
+      fbMap.atributos_metodos = {
         type: res.passed ? 'success' : 'error',
-        title: res.passed ? 'Modelagem de Atributos e Métodos Validada!' : 'Ainda há membros pendentes',
+        title: res.passed ? 'Atributos e Métodos Validados!' : 'Ainda há membros pendentes',
         message: res.summary,
         validationMs: res.validationMs,
       };
       if (res.passed) {
-        this.scene3d.updateProgress(
-          {
-            meetingCompleted: true,
-            completedTechnicalCount: this.engine.getCompletedTechnicalCount(),
-            phaseCompleted: this.engine.getState().phaseCompleted,
-            completedStages: this.engine.getState().completedStages,
-          },
-          true
-        );
-        this.showToast('Etapa 2 concluída! Os pets na maquete 3D já estão organizados!', 'success');
+        this.syncSceneProgress(true);
+        this.showToast('Etapa 2 concluída! A maquete 3D da mesa já está estabilizada!', 'success');
       }
       this.renderWorkstationModal();
     });
@@ -1004,17 +1049,17 @@ class ByteCraftApp {
     }
   }
 
-  // --- Etapa 3: Encapsulamento ---
+  // --- Etapa 3 ---
   renderStage3Content() {
     const data = this.engine.getPhaseData();
     const st = this.engine.getState();
-    const fb = this.stageFeedback.encapsulamento;
+    const fb = this.getPhaseFeedbackMap().encapsulamento;
     const resultById = new Map((fb?.results || []).map((r) => [r.id, r]));
 
     return `
       <div class="stage-intro">
-        <h3>Etapa 3: Encapsulamento contra Bugs</h3>
-        <p>Defina a visibilidade correta (<strong>Público +</strong>, <strong>Protegido #</strong> ou <strong>Privado -</strong>) para proteger dados sensíveis do PetShop sem bloquear a interface necessária para o sistema.</p>
+        <h3>${escapeHtml(data.stageCopy.s3Title)}</h3>
+        <p>${escapeHtml(data.stageCopy.s3Desc)}</p>
       </div>
 
       ${fb ? this.renderFeedbackBox(fb) : ''}
@@ -1047,9 +1092,9 @@ class ByteCraftApp {
       </div>
 
       <div class="stage-footer-bar">
-        <span class="stage-status-chip">${st.completedStages.encapsulamento ? '✔ Dados blindados contra bugs' : 'Defina todas as 6 visibilidades e simule'}</span>
+        <span class="stage-status-chip">${st.completedStages.encapsulamento ? '✔ Dados blindados com sucesso' : 'Defina as 6 visibilidades e execute a auditoria'}</span>
         <div class="footer-right-group">
-          <button type="button" class="btn btn-primary" id="btn-validate-s3">Simular Ataque de Bugs e Validar</button>
+          <button type="button" class="btn btn-primary" id="btn-validate-s3">${escapeHtml(data.stageCopy.s3Button)}</button>
           ${st.completedStages.encapsulamento ? '<button type="button" class="btn btn-success" id="btn-next-from-s3">Avançar para Etapa 4 →</button>' : ''}
         </div>
       </div>
@@ -1057,6 +1102,7 @@ class ByteCraftApp {
   }
 
   bindStage3Events() {
+    const fbMap = this.getPhaseFeedbackMap();
     this.dom.workstationModal.querySelectorAll('[data-s3-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.engine.assignStage3Visibility(btn.dataset.s3Id, btn.dataset.s3Vis);
@@ -1066,24 +1112,16 @@ class ByteCraftApp {
 
     this.dom.workstationModal.querySelector('#btn-validate-s3').addEventListener('click', () => {
       const res = this.engine.validateStage3();
-      this.stageFeedback.encapsulamento = {
+      fbMap.encapsulamento = {
         type: res.passed ? 'success' : 'error',
-        title: res.passed ? 'Encapsulamento Aprovado na Simulação!' : 'Vulnerabilidades ou Bloqueios Encontrados',
+        title: res.passed ? 'Encapsulamento Aprovado!' : 'Vulnerabilidades ou Bloqueios Encontrados',
         message: res.summary,
         results: res.results,
         validationMs: res.validationMs,
       };
       if (res.passed) {
-        this.scene3d.updateProgress(
-          {
-            meetingCompleted: true,
-            completedTechnicalCount: this.engine.getCompletedTechnicalCount(),
-            phaseCompleted: this.engine.getState().phaseCompleted,
-            completedStages: this.engine.getState().completedStages,
-          },
-          true
-        );
-        this.showToast('Etapa 3 concluída! Bugs neutralizados pelo encapsulamento.', 'success');
+        this.syncSceneProgress(true);
+        this.showToast('Etapa 3 concluída! Encapsulamento aprovado na auditoria.', 'success');
       }
       this.renderWorkstationModal();
     });
@@ -1097,24 +1135,24 @@ class ByteCraftApp {
     }
   }
 
-  // --- Etapa 4: Refatoração ---
+  // --- Etapa 4 ---
   renderStage4Content() {
     const data = this.engine.getPhaseData();
     const st = this.engine.getState();
-    const fb = this.stageFeedback.refatoracao;
+    const fb = this.getPhaseFeedbackMap().refatoracao;
     const stepResMap = new Map((fb?.stepResults || []).map((r) => [r.stepId, r]));
 
     return `
       <div class="stage-intro">
-        <h3>Etapa 4: Refatoração Orientada a Objetos</h3>
-        <p>Transforme o trecho procedural e repetitivo do sistema legado em uma arquitetura orientada a objetos limpa, polimórfica e fácil de manter.</p>
+        <h3>${escapeHtml(data.stageCopy.s4Title)}</h3>
+        <p>${escapeHtml(data.stageCopy.s4Desc)}</p>
       </div>
 
       ${fb ? this.renderFeedbackBox(fb) : ''}
 
       <div class="code-compare-grid">
         <div class="code-pane">
-          <div class="code-pane-head legacy">Antes — Código Legado (Procedural)</div>
+          <div class="code-pane-head legacy">Antes — Código Legado</div>
           <pre class="code-block"><code>${escapeHtml(data.stage4LegacyCode)}</code></pre>
         </div>
         <div class="code-pane">
@@ -1152,7 +1190,7 @@ class ByteCraftApp {
       </div>
 
       <div class="stage-footer-bar">
-        <span class="stage-status-chip">${st.completedStages.refatoracao ? '✔ Fase 1 Refatorada!' : 'Complete as 3 decisões de refatoração e valide'}</span>
+        <span class="stage-status-chip">${st.completedStages.refatoracao ? `✔ ${data.shortTitle} refatorada!` : 'Complete as 3 decisões de refatoração e valide'}</span>
         <div class="footer-right-group">
           <button type="button" class="btn btn-primary" id="btn-validate-s4">Validar Refatoração e Entregar</button>
           ${st.phaseCompleted ? '<button type="button" class="btn btn-success" id="btn-open-victory">Ver Resumo da Entrega</button>' : ''}
@@ -1162,6 +1200,7 @@ class ByteCraftApp {
   }
 
   bindStage4Events() {
+    const fbMap = this.getPhaseFeedbackMap();
     this.dom.workstationModal.querySelectorAll('[data-s4-step]').forEach((input) => {
       input.addEventListener('change', () => {
         this.engine.selectStage4Option(input.dataset.s4Step, input.value);
@@ -1171,25 +1210,18 @@ class ByteCraftApp {
 
     this.dom.workstationModal.querySelector('#btn-validate-s4').addEventListener('click', () => {
       const res = this.engine.validateStage4();
-      this.stageFeedback.refatoracao = {
+      fbMap.refatoracao = {
         type: res.passed ? 'success' : 'error',
-        title: res.passed ? 'Refatoração Aprovada — Sistema Entregue!' : 'Ajuste as Decisões de Refatoração',
+        title: res.passed ? 'Refatoração Aprovada — Projeto Entregue!' : 'Ajuste as Decisões de Refatoração',
         message: res.summary,
         stepResults: res.stepResults,
         validationMs: res.validationMs,
       };
       if (res.passed) {
-        this.scene3d.updateProgress(
-          {
-            meetingCompleted: true,
-            completedTechnicalCount: this.engine.getCompletedTechnicalCount(),
-            phaseCompleted: this.engine.getState().phaseCompleted,
-            completedStages: this.engine.getState().completedStages,
-          },
-          true
-        );
+        this.syncSceneProgress(true);
         if (res.phaseCompleted) {
-          this.showToast('Parabéns! Fase 1 concluída — todo o escritório 3D celebrou sua entrega!', 'success');
+          const data = this.engine.getPhaseData();
+          this.showToast(`Parabéns! ${data.title} concluída!`, 'success');
           this.openModal('victory');
           return;
         }
@@ -1221,26 +1253,30 @@ class ByteCraftApp {
   }
 
   // ---------------------------------------------------------------------------
-  // Modal 4: Conclusão da Fase 1
+  // Modal 4: Conclusão da Fase (com transição direta para Fase 2 e Fase 3!)
   // ---------------------------------------------------------------------------
   renderVictoryModal() {
+    const data = this.engine.getPhaseData();
     const st = this.engine.getState();
     const elapsed = formatDurationShort(this.telemetry.getSessionElapsedMs());
+    const nextPhaseId = this.engine.getNextPhaseId();
+    const nextPhaseData = nextPhaseId ? this.engine.getPhaseData(nextPhaseId) : null;
+    const allCompleted = this.engine.areAllPhasesCompleted();
 
     this.dom.victoryModal.innerHTML = `
       <div class="modal-card victory-card" role="dialog" aria-modal="true" aria-labelledby="victory-title">
         <header class="modal-header">
           <div>
-            <p class="modal-kicker">Entrega Concluída • PetShop Patinhas Felizes</p>
-            <h2 id="victory-title">Fase 1 Concluída com Sucesso!</h2>
+            <p class="modal-kicker">Entrega Concluída • ${escapeHtml(data.clientName)}</p>
+            <h2 id="victory-title">
+              ${allCompleted ? '🏆 Graduação Concluída — Todas as 3 Fases!' : `${escapeHtml(data.shortTitle)} Concluída com Sucesso!`}
+            </h2>
           </div>
           <button type="button" class="icon-btn" id="victory-close" aria-label="Fechar resumo">✕</button>
         </header>
 
         <div class="modal-body">
-          <p class="victory-lead">
-            Excelente trabalho, Trainee! O Chefe Carlos e a Dona Helena aprovaram sua nova arquitetura orientada a objetos. Os servidores do escritório agora operam em verde e os pets estão organizados!
-          </p>
+          <p class="victory-lead">${escapeHtml(data.victoryLead)}</p>
 
           <div class="victory-stats-grid">
             <div class="victory-stat">
@@ -1248,7 +1284,7 @@ class ByteCraftApp {
               <strong>${elapsed}</strong>
             </div>
             <div class="victory-stat">
-              <span>Dicas Utilizadas</span>
+              <span>Dicas na Fase</span>
               <strong>${st.sessionStats.hintsOpened}</strong>
             </div>
             <div class="victory-stat">
@@ -1256,22 +1292,26 @@ class ByteCraftApp {
               <strong>${st.sessionStats.errorsCount}</strong>
             </div>
             <div class="victory-stat">
-              <span>Conceitos Aplicados</span>
-              <strong>4 / 4</strong>
+              <span>Fases Concluídas</span>
+              <strong>${this.engine.getAllPhasesStatus().filter((p) => p.phaseCompleted).length} / 3</strong>
             </div>
           </div>
 
           <div class="victory-concepts">
-            <span class="badge badge-ok">✔ Herança (Animal → Subclasses)</span>
-            <span class="badge badge-ok">✔ Atributos & Polimorfismo</span>
-            <span class="badge badge-ok">✔ Encapsulamento (+ / # / -)</span>
-            <span class="badge badge-ok">✔ Refatoração Limpa</span>
+            ${data.victoryConcepts.map((c) => `<span class="badge badge-ok">✔ ${escapeHtml(c)}</span>`).join('')}
           </div>
         </div>
 
         <footer class="modal-footer">
           <button type="button" class="btn btn-secondary" id="victory-review-uml">Ver Diagrama UML Final</button>
-          <button type="button" class="btn btn-primary" id="victory-explore">Explorar Escritório 3D</button>
+          <div class="footer-right-group">
+            <button type="button" class="btn btn-ghost" id="victory-explore">Explorar Escritório 3D</button>
+            ${
+              nextPhaseData
+                ? `<button type="button" class="btn btn-primary" id="victory-next-phase">Iniciar ${escapeHtml(nextPhaseData.shortTitle)} →</button>`
+                : ''
+            }
+          </div>
         </footer>
       </div>
     `;
@@ -1281,6 +1321,13 @@ class ByteCraftApp {
     this.dom.victoryModal.querySelector('#victory-review-uml').addEventListener('click', () => {
       this.openNotebook('uml');
     });
+
+    const nextBtn = this.dom.victoryModal.querySelector('#victory-next-phase');
+    if (nextBtn && nextPhaseId) {
+      nextBtn.addEventListener('click', () => {
+        this.switchPhase(nextPhaseId, true);
+      });
+    }
   }
 }
 

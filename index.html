@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ByteCraft Solutions — Jogo Educativo 3D de POO</title>
+    <title>ByteCraft Solutions — Jogo Educativo 3D de POO (Fases 1, 2 e 3)</title>
     <meta
       name="description"
-      content="Jogo educativo Web 3D para ensino de Programação Orientada a Objetos (classes, herança, polimorfismo, encapsulamento e refatoração) — Fase 1: O caos no PetShop."
+      content="Jogo educativo Web 3D para ensino de Programação Orientada a Objetos: Fase 1 (PetShop), Fase 2 (Pagamentos: Abstração e Polimorfismo) e Fase 3 (Clínica Vida+: SOLID e LGPD)."
     />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,7 +18,7 @@
 
     <link rel="stylesheet" href="./style.css" />
 
-    <!-- Import Map para Three.js ES Modules compatível com GitHub Pages -->
+    <!-- Import Map para Three.js ES Modules compatível com GitHub Pages e Cloudflare Workers -->
     <script type="importmap">
       {
         "imports": {
@@ -33,7 +33,7 @@
       <main id="scene-container" aria-label="Escritório 3D da ByteCraft Solutions"></main>
 
       <!-- HUD Superior -->
-      <header class="hud-top" aria-label="Barra superior de progresso e acessibilidade">
+      <header class="hud-top" aria-label="Barra superior de fases, progresso e acessibilidade">
         <div class="hud-brand">
           <div class="brand-mark" aria-hidden="true">BC</div>
           <div>
@@ -42,7 +42,10 @@
           </div>
         </div>
 
-        <nav class="hud-progress" id="hud-progress-pills" aria-label="Progresso das etapas da Fase 1"></nav>
+        <div class="hud-center-stack">
+          <div class="hud-phase-switcher" id="hud-phase-switcher" role="tablist" aria-label="Selecionar fase do jogo"></div>
+          <nav class="hud-progress" id="hud-progress-pills" aria-label="Progresso das etapas da fase atual"></nav>
+        </div>
 
         <div class="hud-controls">
           <button type="button" class="hud-btn hud-btn-accent" id="btn-open-notebook" title="Abrir Caderno do Trainee (Atalho: C)">
@@ -104,30 +107,29 @@
           </header>
           <div class="modal-body">
             <p class="welcome-lead">
-              Você acabou de iniciar como Trainee na software house <strong>ByteCraft Solutions</strong>.
-              Sua primeira missão é resgatar o sistema do <strong>PetShop Patinhas Felizes</strong> na
-              <strong>Fase 1: O caos no PetShop</strong>.
+              Você acaba de entrar como Trainee na software house <strong>ByteCraft Solutions</strong>.
+              Complete as <strong>3 missões de clientes reais</strong> dominando POO do básico até SOLID:
             </p>
             <div class="welcome-steps">
               <div class="welcome-step">
                 <span class="welcome-step-num">1</span>
                 <div>
-                  <strong>Sala de Reunião</strong>
-                  <p>Fale com o Chefe Carlos e a Dona Helena para entender os bugs do sistema legado.</p>
+                  <strong>Fase 1 — O caos no PetShop</strong>
+                  <p>Classes, Herança, Atributos/Métodos, Encapsulamento e Refatoração inicial.</p>
                 </div>
               </div>
               <div class="welcome-step">
                 <span class="welcome-step-num">2</span>
                 <div>
-                  <strong>Caderno do Trainee</strong>
-                  <p>Consulte o briefing, o diagrama UML ao vivo e dicas graduais a qualquer momento (tecla <code>C</code>).</p>
+                  <strong>Fase 2 — O Labirinto dos Pagamentos (TechNova)</strong>
+                  <p>Abstração, Contratos, Polimorfismo real, Composição e segurança financeira PCI.</p>
                 </div>
               </div>
               <div class="welcome-step">
                 <span class="welcome-step-num">3</span>
                 <div>
-                  <strong>Estação de Trabalho</strong>
-                  <p>Resolva Herança, Atributos/Métodos, Encapsulamento e Refatoração vendo o escritório 3D reagir.</p>
+                  <strong>Fase 3 — A Crise na Clínica Vida+</strong>
+                  <p>Desmontando uma God Class com Coesão, LGPD e princípios SOLID (SRP, OCP, DIP).</p>
                 </div>
               </div>
             </div>

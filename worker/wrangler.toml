@@ -3,8 +3,8 @@ main = "src/index.js"
 compatibility_date = "2024-11-01"
 
 [vars]
-# Origens permitidas separadas por vírgula (GitHub Pages + testes locais)
-ALLOWED_ORIGINS = "https://maaryhabad.github.io,http://localhost:8080,http://127.0.0.1:8080"
+# Origens permitidas separadas por vírgula (Workers front-end + GitHub Pages + testes locais)
+ALLOWED_ORIGINS = "https://bytecraft-solutions-web.maryh-abad.workers.dev,https://maaryhabad.github.io,http://localhost:8080,http://127.0.0.1:8080"
 
 [[d1_databases]]
 binding = "DB"

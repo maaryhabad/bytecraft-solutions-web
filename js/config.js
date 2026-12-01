@@ -1,19 +1,42 @@
 /**
  * ByteCraft Solutions — Configurações globais do front-end
- *
- * IMPORTANTE PARA DEPLOY:
- * Após publicar o Cloudflare Worker (`npx wrangler deploy`), substitua
- * `workerBaseUrl` abaixo pela URL gerada pelo Cloudflare (ex.:
- * "https://bytecraft-telemetry.<seu-subdominio>.workers.dev").
- * Enquanto estiver vazio ou indisponível, o jogo continua funcionando
- * normalmente usando fallback automático em localStorage.
  */
 
 export const APP_CONFIG = {
   appName: 'ByteCraft Solutions',
-  appVersion: '1.0.0',
+  appVersion: '2.0.0',
   currentPhaseId: 'fase_1_petshop',
   currentPhaseTitle: 'Fase 1: O caos no PetShop',
+
+  phases: [
+    {
+      id: 'fase_1_petshop',
+      number: 1,
+      shortTitle: 'Fase 1: PetShop',
+      title: 'Fase 1: O caos no PetShop',
+      client: 'PetShop Patinhas Felizes',
+      themeColor: '#1d5fa7',
+      focus: 'Classes, Herança, Atributos/Métodos, Encapsulamento e Refatoração',
+    },
+    {
+      id: 'fase_2_pagamentos',
+      number: 2,
+      shortTitle: 'Fase 2: Pagamentos',
+      title: 'Fase 2: O Labirinto dos Pagamentos',
+      client: 'TechNova E-commerce',
+      themeColor: '#0f766e',
+      focus: 'Abstração, Interfaces/Contratos, Polimorfismo Real e Composição',
+    },
+    {
+      id: 'fase_3_clinica',
+      number: 3,
+      shortTitle: 'Fase 3: Clínica Vida+',
+      title: 'Fase 3: A Crise na Clínica Vida+',
+      client: 'Clínica Médica Vida+',
+      themeColor: '#b45309',
+      focus: 'Coesão, Baixo Acoplamento, LGPD e Princípios SOLID (SRP, OCP, DIP)',
+    },
+  ],
 
   // URL base do Cloudflare Worker (sem barra final).
   // Pode ser sobrescrita temporariamente no Painel Admin para testes.
@@ -33,25 +56,25 @@ export const APP_CONFIG = {
     storageSessionsKey: 'bytecraft_local_sessions_v1',
     storageWorkerOverrideKey: 'bytecraft_worker_url_override_v1',
     storageAccessibilityKey: 'bytecraft_accessibility_v1',
-    storageProgressKey: 'bytecraft_phase1_progress_v1',
+    storageProgressKey: 'bytecraft_phases_progress_v2',
     flushIntervalMs: 12000,
     maxBatchSize: 25,
-    maxLocalEvents: 2000,
+    maxLocalEvents: 2500,
     requestTimeoutMs: 7000,
   },
 
   stages: [
     { id: 'reuniao_chefe', label: 'Reunião com o Chefe', shortLabel: 'Reunião', order: 0 },
-    { id: 'heranca_classes', label: '1. Herança e Classes', shortLabel: 'Herança', order: 1 },
+    { id: 'heranca_classes', label: '1. Modelagem & Hierarquia', shortLabel: 'Modelagem', order: 1 },
     { id: 'atributos_metodos', label: '2. Atributos e Métodos', shortLabel: 'Atributos', order: 2 },
     { id: 'encapsulamento', label: '3. Encapsulamento', shortLabel: 'Encapsulamento', order: 3 },
     { id: 'refatoracao', label: '4. Refatoração POO', shortLabel: 'Refatoração', order: 4 },
   ],
 
   errorCategories: {
-    heranca_especializacao: 'Herança e Especialização',
+    heranca_especializacao: 'Herança, Abstração e Especialização',
     encapsulamento_visibilidade: 'Encapsulamento e Visibilidade',
-    refatoracao_duplicacao: 'Refatoração e Duplicação',
+    refatoracao_duplicacao: 'Refatoração, Acoplamento e Duplicação',
     outro: 'Outro Conceito',
   },
 
@@ -66,6 +89,10 @@ export const APP_CONFIG = {
     accessibility_toggled: 'Acessibilidade Alterada',
   },
 };
+
+export function getPhaseMeta(phaseId) {
+  return APP_CONFIG.phases.find((p) => p.id === phaseId) || APP_CONFIG.phases[0];
+}
 
 /**
  * Retorna a URL ativa do Worker considerando eventual override salvo no Painel Admin.

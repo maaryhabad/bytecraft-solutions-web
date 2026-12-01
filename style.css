@@ -272,6 +272,62 @@ body.high-contrast .brand-mark {
   text-overflow: ellipsis;
 }
 
+.hud-center-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hud-phase-switcher {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.phase-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  color: var(--ink-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.phase-tab:hover {
+  border-color: var(--accent-primary);
+  color: var(--ink-primary);
+}
+
+.phase-tab.active {
+  background: var(--accent-primary);
+  color: #ffffff;
+  border-color: var(--accent-primary);
+}
+
+body.high-contrast .phase-tab.active {
+  color: #090d12;
+  font-weight: 800;
+}
+
+.phase-tab.done:not(.active) {
+  background: var(--tone-success-soft);
+  color: var(--tone-success);
+  border-color: var(--tone-success);
+}
+
+.phase-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
 .hud-progress {
   display: flex;
   align-items: center;
@@ -1895,9 +1951,10 @@ body.high-contrast .mini-target-btn:hover {
     padding: 0.6rem 0.75rem;
   }
 
-  .hud-progress {
+  .hud-center-stack {
     order: 3;
     width: 100%;
+    align-items: flex-start;
   }
 
   .admin-two-col {

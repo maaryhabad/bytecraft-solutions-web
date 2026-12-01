@@ -1,10 +1,10 @@
 /**
- * ByteCraft Solutions — Módulo de Telemetria Pedagógica e Persistência
+ * ByteCraft Solutions — Módulo de Telemetria Pedagógica e Persistência (Multi-Fase)
  *
  * Responsabilidades:
  * - Gerar sessionId e eventId únicos
- * - Registrar eventos de jogabilidade e aprendizado com timestamp ISO
- * - Medir tempo gasto por etapa/sessão e tempo de validação (validationMs)
+ * - Registrar eventos de jogabilidade e aprendizado com timestamp ISO e fase ativa
+ * - Medir tempo gasto por (fase, etapa), por sessão e tempo de validação (validationMs)
  * - Persistir localmente em localStorage (fallback garantido + fila de reenvio)
  * - Enviar automaticamente de forma assíncrona ao Cloudflare Worker (fetch keepalive / sendBeacon)
  */
@@ -68,6 +68,20 @@ export class TelemetryService {
     } catch {
       return false;
     }
+  }
+
+  setPhase(phaseId) {
+    if (phaseId) {
+      this.fase = phaseId;
+    }
+  }
+
+  getPhase() {
+    return this.fase;
+  }
+
+  stageKey(etapa, fase = this.fase) {
+    return `${fase}::${etapa}`;
   }
 
   onStatusChange(callback) {
@@ -166,14 +180,15 @@ export class TelemetryService {
     }
   }
 
-  markStageStart(etapa) {
-    if (!this.stageStartPerf.has(etapa)) {
-      this.stageStartPerf.set(etapa, performance.now());
+  markStageStart(etapa, fase = this.fase) {
+    const key = this.stageKey(etapa, fase);
+    if (!this.stageStartPerf.has(key)) {
+      this.stageStartPerf.set(key, performance.now());
     }
   }
 
-  getStageElapsedMs(etapa) {
-    const start = this.stageStartPerf.get(etapa);
+  getStageElapsedMs(etapa, fase = this.fase) {
+    const start = this.stageStartPerf.get(this.stageKey(etapa, fase));
     if (typeof start !== 'number') return 0;
     return Math.max(0, Math.round(performance.now() - start));
   }
@@ -182,19 +197,21 @@ export class TelemetryService {
     return Math.max(0, Math.round(performance.now() - this.sessionStartPerf));
   }
 
-  incrementStageAttempt(etapa) {
-    const next = (this.stageAttempts.get(etapa) || 0) + 1;
-    this.stageAttempts.set(etapa, next);
+  incrementStageAttempt(etapa, fase = this.fase) {
+    const key = this.stageKey(etapa, fase);
+    const next = (this.stageAttempts.get(key) || 0) + 1;
+    this.stageAttempts.set(key, next);
     return next;
   }
 
-  getStageAttempts(etapa) {
-    return this.stageAttempts.get(etapa) || 0;
+  getStageAttempts(etapa, fase = this.fase) {
+    return this.stageAttempts.get(this.stageKey(etapa, fase)) || 0;
   }
 
   trackSessionStart() {
-    this.markStageStart('reuniao_chefe');
+    this.markStageStart('reuniao_chefe', this.fase);
     return this.trackEvent({
+      fase: this.fase,
       etapa: 'reuniao_chefe',
       tipoEvento: 'session_start',
       metadata: {
@@ -204,6 +221,7 @@ export class TelemetryService {
   }
 
   trackEvent({
+    fase = this.fase,
     etapa,
     tipoEvento,
     sucesso = null,
@@ -215,14 +233,15 @@ export class TelemetryService {
     metadata = null,
   }) {
     const nowIso = new Date().toISOString();
+    const activePhase = fase || this.fase;
     const sessionDurationMs = this.getSessionElapsedMs();
-    const stageDurationMs = this.getStageElapsedMs(etapa);
+    const stageDurationMs = this.getStageElapsedMs(etapa, activePhase);
 
     const eventRecord = {
       eventId: `evt_${generateUuid().slice(0, 14)}`,
       sessionId: this.sessionId,
       timestamp: nowIso,
-      fase: this.fase,
+      fase: activePhase,
       appVersion: APP_CONFIG.appVersion,
       etapa: etapa || 'reuniao_chefe',
       tipoEvento,
@@ -245,7 +264,6 @@ export class TelemetryService {
     this.enqueueForRemote(eventRecord);
     this.emitStatus();
 
-    // Tenta envio imediato assíncrono em segundo plano
     this.flushQueue();
     return eventRecord;
   }
@@ -261,7 +279,7 @@ export class TelemetryService {
     const sessions = safeReadJson(APP_CONFIG.telemetry.storageSessionsKey, {});
     const current = sessions[this.sessionId] || {
       sessionId: this.sessionId,
-      fase: this.fase,
+      fase: eventRecord.fase,
       appVersion: APP_CONFIG.appVersion,
       startedAt: this.sessionStartedAtIso,
       lastSeenAt: eventRecord.timestamp,
@@ -278,6 +296,7 @@ export class TelemetryService {
       source: 'local_storage',
     };
 
+    current.fase = eventRecord.fase;
     current.lastSeenAt = eventRecord.timestamp;
     current.totalDurationMs = Math.max(current.totalDurationMs || 0, eventRecord.sessionDurationMs || 0);
     if (eventRecord.tipoEvento === 'phase_completed') {
@@ -334,7 +353,6 @@ export class TelemetryService {
         throw new Error(`HTTP ${response.status}`);
       }
 
-      // Remove somente os itens efetivamente enviados (idempotente)
       const sentIds = new Set(batch.map((e) => e.eventId));
       const latestQueue = safeReadJson(APP_CONFIG.telemetry.storageQueueKey, []);
       const remaining = latestQueue.filter((e) => !sentIds.has(e.eventId));
@@ -342,7 +360,6 @@ export class TelemetryService {
       this.emitStatus();
       return { sent: batch.length, remaining: remaining.length };
     } catch {
-      // Mantém na fila para reenvio automático posterior
       this.emitStatus();
       return { sent: 0, failed: true };
     } finally {
@@ -360,7 +377,6 @@ export class TelemetryService {
 
     const batch = queue.slice(0, APP_CONFIG.telemetry.maxBatchSize);
     const payload = JSON.stringify({ events: batch });
-    // Usa text/plain para evitar preflight CORS no sendBeacon
     const blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
     const queued = navigator.sendBeacon(`${workerUrl}${APP_CONFIG.endpoints.events}`, blob);
     if (queued) {
@@ -371,9 +387,6 @@ export class TelemetryService {
     return queued;
   }
 
-  /**
-   * Retorna todas as sessões e eventos armazenados localmente no navegador.
-   */
   getLocalSnapshot() {
     const sessionsMap = safeReadJson(APP_CONFIG.telemetry.storageSessionsKey, {});
     const sessions = Object.values(sessionsMap).sort((a, b) =>
@@ -385,9 +398,6 @@ export class TelemetryService {
     return { sessions, events };
   }
 
-  /**
-   * Limpa os dados armazenados localmente (usado pelo Painel Admin).
-   */
   clearLocalData(keepCurrentSession = true) {
     safeWriteJson(APP_CONFIG.telemetry.storageQueueKey, []);
     safeWriteJson(APP_CONFIG.telemetry.storageEventsKey, []);
@@ -400,8 +410,7 @@ export class TelemetryService {
 }
 
 /**
- * Calcula KPIs consolidados a partir de listas de sessões e eventos
- * (compatível com o formato retornado pelo Cloudflare Worker).
+ * Calcula KPIs consolidados (globais, por fase e por etapa).
  */
 export function computeAnalyticsKpis(sessions, events) {
   const totalSessions = sessions.length;
@@ -445,11 +454,30 @@ export function computeAnalyticsKpis(sessions, events) {
     }
   }
 
+  const phaseMetrics = APP_CONFIG.phases.map((phase) => {
+    const pEvents = events.filter((e) => e.fase === phase.id);
+    const activeSet = new Set(pEvents.map((e) => e.sessionId));
+    const doneSet = new Set(
+      pEvents.filter((e) => e.tipoEvento === 'phase_completed').map((e) => e.sessionId)
+    );
+    return {
+      fase: phase.id,
+      title: phase.title,
+      shortTitle: phase.shortTitle,
+      activeSessions: activeSet.size,
+      completedSessions: doneSet.size,
+      completionRate:
+        activeSet.size > 0 ? Number(((doneSet.size / activeSet.size) * 100).toFixed(1)) : 0,
+      errorsCount: pEvents.filter((e) => e.tipoEvento === 'attempt_error').length,
+      hintsCount: pEvents.filter((e) => e.tipoEvento === 'hint_opened').length,
+    };
+  });
+
   const stageMetrics = APP_CONFIG.stages.map((stage) => {
     const stageEvents = events.filter((e) => e.etapa === stage.id);
     const completionType = stage.id === 'reuniao_chefe' ? 'meeting_completed' : 'attempt_success';
     const completedSet = new Set(
-      stageEvents.filter((e) => e.tipoEvento === completionType).map((e) => e.sessionId)
+      stageEvents.filter((e) => e.tipoEvento === completionType).map((e) => `${e.sessionId}:${e.fase}`)
     );
     const attempts = stageEvents
       .filter((e) => e.tipoEvento === 'attempt_success' && typeof e.tentativaNum === 'number')
@@ -468,7 +496,7 @@ export function computeAnalyticsKpis(sessions, events) {
       label: stage.label,
       completedSessions: completedSet.size,
       completionRate:
-        totalSessions > 0 ? Number(((completedSet.size / totalSessions) * 100).toFixed(1)) : 0,
+        totalSessions > 0 ? Number(((Math.min(completedSet.size, totalSessions) / totalSessions) * 100).toFixed(1)) : 0,
       avgAttemptsToSuccess:
         attempts.length > 0
           ? Number((attempts.reduce((a, b) => a + b, 0) / attempts.length).toFixed(2))
@@ -500,6 +528,7 @@ export function computeAnalyticsKpis(sessions, events) {
         totalSessions > 0 ? Number(((anyAccessibilitySessions / totalSessions) * 100).toFixed(1)) : 0,
     },
     errorDistribution,
+    phaseMetrics,
     stageMetrics,
   };
 }

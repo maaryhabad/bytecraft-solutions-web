@@ -351,20 +351,92 @@ export class OfficeScene3D {
       group.add(chair);
     }
 
-    // Mini maquete 3D dos Pets do PetShop sobre a mesa (reage ao progresso!)
+    // Maquetes 3D temáticas sobre a mesa de reunião (trocam dinamicamente conforme a fase!)
+    this.phaseDioramas = {};
+
+    // Fase 1: Pets do PetShop Patinhas Felizes
     this.petFigurines = new THREE.Group();
     this.petFigurines.position.set(0, 0.94, 0);
-
     const dog = this.createMiniPet(0xc68642, 'dog');
     dog.position.set(-0.48, 0, 0.15);
     const cat = this.createMiniPet(0x64748b, 'cat');
     cat.position.set(0.05, 0, -0.35);
     const parrot = this.createMiniPet(0x16a34a, 'parrot');
     parrot.position.set(0.48, 0, 0.22);
-
     this.petNodes = { dog, cat, parrot };
     this.petFigurines.add(dog, cat, parrot);
     group.add(this.petFigurines);
+    this.phaseDioramas.fase_1_petshop = this.petFigurines;
+
+    // Fase 2: Terminais de Pagamento (Pix, Cartão, Boleto) — TechNova E-commerce
+    const payGroup = new THREE.Group();
+    payGroup.position.set(0, 0.94, 0);
+    payGroup.visible = false;
+
+    const pixStand = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 0.34, 0.1),
+      new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4 })
+    );
+    pixStand.position.set(-0.48, 0.17, 0.12);
+    pixStand.castShadow = true;
+
+    const cardTerminal = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.22, 0.24),
+      new THREE.MeshStandardMaterial({ color: 0x1d5fa7, roughness: 0.4 })
+    );
+    cardTerminal.position.set(0.02, 0.12, -0.32);
+    cardTerminal.castShadow = true;
+
+    const boletoBlock = new THREE.Mesh(
+      new THREE.BoxGeometry(0.34, 0.26, 0.12),
+      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5 })
+    );
+    boletoBlock.position.set(0.48, 0.14, 0.18);
+    boletoBlock.castShadow = true;
+
+    this.paymentNodes = { pixStand, cardTerminal, boletoBlock };
+    payGroup.add(pixStand, cardTerminal, boletoBlock);
+    group.add(payGroup);
+    this.phaseDioramas.fase_2_pagamentos = payGroup;
+
+    // Fase 3: Clínica Médica Vida+ (cruz médica + 3 pilares de especialidades)
+    const clinicGroup = new THREE.Group();
+    clinicGroup.position.set(0, 0.94, 0);
+    clinicGroup.visible = false;
+
+    const clinicBase = new THREE.Mesh(
+      new THREE.BoxGeometry(0.62, 0.28, 0.42),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 })
+    );
+    clinicBase.position.set(0, 0.14, -0.15);
+    clinicBase.castShadow = true;
+
+    const crossMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x991b1b, emissiveIntensity: 0.3 });
+    const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.28, 0.09), crossMat);
+    crossV.position.set(0, 0.42, -0.15);
+    const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.09), crossMat);
+    crossH.position.set(0, 0.42, -0.15);
+
+    const medPillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, 0.26, 12),
+      new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 })
+    );
+    medPillar.position.set(-0.5, 0.13, 0.24);
+    const enfPillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, 0.26, 12),
+      new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.5 })
+    );
+    enfPillar.position.set(0, 0.13, 0.34);
+    const fisioPillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, 0.26, 12),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 })
+    );
+    fisioPillar.position.set(0.5, 0.13, 0.24);
+
+    this.clinicNodes = { crossV, crossH, medPillar, enfPillar, fisioPillar };
+    clinicGroup.add(clinicBase, crossV, crossH, medPillar, enfPillar, fisioPillar);
+    group.add(clinicGroup);
+    this.phaseDioramas.fase_3_clinica = clinicGroup;
 
     // Hitbox invisível ampla para clique fácil
     const hitMesh = this.createStationHitbox('meeting', 3.4, 2.6, 3.4);
@@ -799,7 +871,14 @@ export class OfficeScene3D {
   updateVisualFeedback() {
     if (!this.webglAvailable) return;
 
-    const { meetingCompleted, completedTechnicalCount, phaseCompleted, completedStages } = this.progressState;
+    const { phaseId = 'fase_1_petshop', meetingCompleted, completedTechnicalCount, phaseCompleted, completedStages } = this.progressState;
+
+    // 0. Alterna a maquete 3D da mesa de reunião conforme a fase ativa
+    if (this.phaseDioramas) {
+      for (const [id, diorama] of Object.entries(this.phaseDioramas)) {
+        diorama.visible = id === phaseId;
+      }
+    }
 
     // 1. Atualiza cor dos LEDs do rack de servidores (4 etapas técnicas)
     const techOrder = ['heranca_classes', 'atributos_metodos', 'encapsulamento', 'refatoracao'];
@@ -822,7 +901,7 @@ export class OfficeScene3D {
       this.statusPointLight.intensity = 1.6;
     }
 
-    // 3. Atualiza tela dos monitores
+    // 3. Atualiza tela dos monitores e quadro UML
     this.redrawMonitorCanvas();
     this.redrawUmlBoardCanvas();
 
@@ -844,10 +923,59 @@ export class OfficeScene3D {
     }
   }
 
+  getPhaseDisplayMeta(phaseId) {
+    const map = {
+      fase_1_petshop: {
+        num: 1,
+        ideTitle: 'BYTECRAFT IDE // FASE 1: PETSHOP',
+        alertTitle: '⚠ ALERTA: CAOS NO PETSHOP',
+        doneLine: 'Animal -> Cachorro/Gato/Papagaio',
+        boardTitle: 'CADERNO UML — FASE 1: PETSHOP',
+        baseName: 'Animal',
+        baseInfo: 'nome, emitirSom()',
+        subs: [
+          { name: 'Cachorro', detail: 'latir()' },
+          { name: 'Gato', detail: 'miar()' },
+          { name: 'Papagaio', detail: 'voar()' },
+        ],
+      },
+      fase_2_pagamentos: {
+        num: 2,
+        ideTitle: 'BYTECRAFT IDE // FASE 2: PAGAMENTOS',
+        alertTitle: '⚠ ALERTA: CHECKOUT ACOPLADO',
+        doneLine: 'MetodoPagamento -> Pix/Cartao/Boleto',
+        boardTitle: 'CADERNO UML — FASE 2: TECHNOVA',
+        baseName: 'MetodoPagamento',
+        baseInfo: 'valor, processar()',
+        subs: [
+          { name: 'Pix', detail: 'gerarQrCode()' },
+          { name: 'Cartao', detail: 'autorizar()' },
+          { name: 'Boleto', detail: 'vencimento()' },
+        ],
+      },
+      fase_3_clinica: {
+        num: 3,
+        ideTitle: 'BYTECRAFT IDE // FASE 3: CLÍNICA VIDA+',
+        alertTitle: '⚠ ALERTA: GOD CLASS NA CLÍNICA',
+        doneLine: 'ProfissionalSaude + SOLID (SRP/OCP/DIP)',
+        boardTitle: 'CADERNO UML — FASE 3: CLÍNICA VIDA+',
+        baseName: 'Profissional',
+        baseInfo: 'atendimento(p)',
+        subs: [
+          { name: 'Medico', detail: 'prescrever()' },
+          { name: 'Enfermeiro', detail: 'triagem()' },
+          { name: 'Fisio', detail: 'reabilitar()' },
+        ],
+      },
+    };
+    return map[phaseId] || map.fase_1_petshop;
+  }
+
   redrawMonitorCanvas() {
     if (!this.monitorCanvas) return;
     const ctx = this.monitorCanvas.getContext('2d');
-    const { meetingCompleted, completedTechnicalCount, phaseCompleted } = this.progressState;
+    const { phaseId = 'fase_1_petshop', meetingCompleted, completedTechnicalCount, phaseCompleted } = this.progressState;
+    const meta = this.getPhaseDisplayMeta(phaseId);
 
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, 512, 288);
@@ -857,43 +985,42 @@ export class OfficeScene3D {
     ctx.fillRect(0, 0, 512, 42);
 
     ctx.fillStyle = '#0b1120';
-    ctx.font = '700 21px monospace';
-    ctx.fillText('BYTECRAFT IDE // PETSHOP v1', 18, 28);
+    ctx.font = '700 19px monospace';
+    ctx.fillText(meta.ideTitle, 16, 28);
 
     ctx.fillStyle = '#e2e8f0';
-    ctx.font = '600 22px monospace';
+    ctx.font = '600 21px monospace';
     if (!meetingCompleted) {
       ctx.fillStyle = '#fbbf24';
-      ctx.fillText('⚠ ALERTA: CAOS NO PETSHOP', 22, 92);
+      ctx.fillText(meta.alertTitle, 20, 92);
       ctx.fillStyle = '#cbd5e1';
       ctx.font = '18px monospace';
-      ctx.fillText('1. Fale com o Chefe na Reunião', 22, 136);
-      ctx.fillText('2. Volte aqui para codar POO', 22, 170);
+      ctx.fillText('1. Fale com o Chefe na Reunião', 20, 136);
+      ctx.fillText('2. Volte aqui para codar POO', 20, 170);
     } else if (phaseCompleted) {
       ctx.fillStyle = '#34d399';
-      ctx.fillText('✔ SISTEMA REFATORADO (100%)', 22, 96);
+      ctx.fillText(`✔ FASE ${meta.num} ENTREGUE (100%)`, 20, 96);
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = '18px monospace';
-      ctx.fillText('Animal -> Cachorro/Gato/Papagaio', 22, 140);
-      ctx.fillText('Encapsulamento: PROTEGIDO', 22, 172);
-      ctx.fillText('Polimorfismo: ATIVO', 22, 204);
+      ctx.font = '16px monospace';
+      ctx.fillText(meta.doneLine, 20, 140);
+      ctx.fillText('Encapsulamento: PROTEGIDO', 20, 172);
+      ctx.fillText('Arquitetura POO: VALIDADA', 20, 204);
     } else {
       ctx.fillStyle = '#93c5fd';
-      ctx.fillText(`FASE 1 EM ANDAMENTO (${completedTechnicalCount}/4)`, 22, 92);
+      ctx.fillText(`FASE ${meta.num} EM ANDAMENTO (${completedTechnicalCount}/4)`, 20, 92);
       ctx.fillStyle = '#cbd5e1';
       ctx.font = '17px monospace';
-      ctx.fillText(`Herança ........ ${this.progressState.completedStages?.heranca_classes ? '[OK]' : '[PENDENTE]'}`, 22, 136);
-      ctx.fillText(`Atributos ...... ${this.progressState.completedStages?.atributos_metodos ? '[OK]' : '[PENDENTE]'}`, 22, 168);
-      ctx.fillText(`Encapsulamento . ${this.progressState.completedStages?.encapsulamento ? '[OK]' : '[PENDENTE]'}`, 22, 200);
-      ctx.fillText(`Refatoração .... ${this.progressState.completedStages?.refatoracao ? '[OK]' : '[PENDENTE]'}`, 22, 232);
+      ctx.fillText(`Modelagem ...... ${this.progressState.completedStages?.heranca_classes ? '[OK]' : '[PENDENTE]'}`, 20, 136);
+      ctx.fillText(`Atributos ...... ${this.progressState.completedStages?.atributos_metodos ? '[OK]' : '[PENDENTE]'}`, 20, 168);
+      ctx.fillText(`Encapsulamento . ${this.progressState.completedStages?.encapsulamento ? '[OK]' : '[PENDENTE]'}`, 20, 200);
+      ctx.fillText(`Refatoração .... ${this.progressState.completedStages?.refatoracao ? '[OK]' : '[PENDENTE]'}`, 20, 232);
     }
 
-    // Barra de progresso na base do monitor
     ctx.fillStyle = '#1e293b';
-    ctx.fillRect(22, 254, 468, 16);
+    ctx.fillRect(20, 254, 472, 16);
     ctx.fillStyle = accent;
     const pct = Math.max(0.08, (completedTechnicalCount + (meetingCompleted ? 1 : 0)) / 5);
-    ctx.fillRect(22, 254, Math.round(468 * pct), 16);
+    ctx.fillRect(20, 254, Math.round(472 * pct), 16);
 
     this.monitorTexture.needsUpdate = true;
   }
@@ -902,29 +1029,28 @@ export class OfficeScene3D {
     if (!this.umlBoardCanvas) return;
     const ctx = this.umlBoardCanvas.getContext('2d');
     const st = this.progressState.completedStages || {};
+    const meta = this.getPhaseDisplayMeta(this.progressState.phaseId || 'fase_1_petshop');
 
     ctx.fillStyle = '#faf8f4';
     ctx.fillRect(0, 0, 512, 300);
 
     ctx.fillStyle = '#17212b';
-    ctx.font = '700 20px sans-serif';
-    ctx.fillText('CADERNO UML — PETSHOP PATINHAS FELIZES', 26, 36);
+    ctx.font = '700 18px sans-serif';
+    ctx.fillText(meta.boardTitle, 24, 34);
 
-    // Caixa Animal
     ctx.strokeStyle = st.heranca_classes ? '#15805d' : '#1d5fa7';
     ctx.lineWidth = 3;
-    ctx.strokeRect(176, 56, 160, 74);
+    ctx.strokeRect(156, 54, 200, 74);
     ctx.fillStyle = st.heranca_classes ? '#e6f7f0' : '#eef4fb';
-    ctx.fillRect(178, 58, 156, 28);
+    ctx.fillRect(158, 56, 196, 28);
     ctx.fillStyle = '#17212b';
-    ctx.font = '700 17px monospace';
-    ctx.fillText('Animal', 226, 78);
+    ctx.font = '700 16px monospace';
+    ctx.fillText(meta.baseName, 174, 76);
     ctx.font = '13px monospace';
-    ctx.fillText(st.atributos_metodos ? 'nome, emitirSom()' : '? atributos...', 188, 110);
+    ctx.fillText(st.atributos_metodos ? meta.baseInfo : '? contrato base...', 174, 108);
 
-    // Linhas de herança
     ctx.beginPath();
-    ctx.moveTo(256, 130);
+    ctx.moveTo(256, 128);
     ctx.lineTo(256, 158);
     ctx.moveTo(86, 158);
     ctx.lineTo(426, 158);
@@ -936,21 +1062,18 @@ export class OfficeScene3D {
     ctx.lineTo(426, 182);
     ctx.stroke();
 
-    const subs = [
-      { name: 'Cachorro', x: 18, detail: st.atributos_metodos ? 'latir()' : '?' },
-      { name: 'Gato', x: 188, detail: st.atributos_metodos ? 'miar()' : '?' },
-      { name: 'Papagaio', x: 358, detail: st.atributos_metodos ? 'voar()' : '?' },
-    ];
-    for (const s of subs) {
-      ctx.strokeRect(s.x, 182, 136, 78);
+    const xs = [18, 188, 358];
+    meta.subs.forEach((s, i) => {
+      const x = xs[i];
+      ctx.strokeRect(x, 182, 136, 78);
       ctx.fillStyle = st.heranca_classes ? '#e6f7f0' : '#f1f5f9';
-      ctx.fillRect(s.x + 2, 184, 132, 26);
+      ctx.fillRect(x + 2, 184, 132, 26);
       ctx.fillStyle = '#17212b';
       ctx.font = '700 15px monospace';
-      ctx.fillText(s.name, s.x + 14, 202);
-      ctx.font = '13px monospace';
-      ctx.fillText(s.detail, s.x + 14, 236);
-    }
+      ctx.fillText(s.name, x + 12, 202);
+      ctx.font = '12px monospace';
+      ctx.fillText(st.atributos_metodos ? s.detail : '?', x + 12, 236);
+    });
 
     this.umlBoardTexture.needsUpdate = true;
   }
@@ -1215,13 +1338,26 @@ export class OfficeScene3D {
       this.bossGroup.position.y = Math.sin(elapsed * 2.0) * 0.02;
     }
 
-    // Maquete dos pets na mesa: caos (girando desordenados) vs organizados em linha após progresso!
-    if (this.petNodes) {
-      const organized = this.progressState.completedTechnicalCount >= 2;
+    // Maquetes temáticas na mesa: reagem ao progresso de cada fase!
+    const organized = this.progressState.completedTechnicalCount >= 2;
+    if (this.petNodes && this.phaseDioramas?.fase_1_petshop?.visible) {
       const chaosFactor = organized ? 0 : 1;
       this.petNodes.dog.rotation.y = organized ? 0.2 : Math.sin(elapsed * 2.2) * 0.8;
       this.petNodes.cat.rotation.y = organized ? 0 : Math.cos(elapsed * 2.5) * 0.9;
       this.petNodes.parrot.position.y = organized ? 0.05 + Math.sin(elapsed * 3) * 0.04 : Math.abs(Math.sin(elapsed * 4.5)) * 0.22 * chaosFactor;
+    }
+    if (this.paymentNodes && this.phaseDioramas?.fase_2_pagamentos?.visible) {
+      this.paymentNodes.pixStand.rotation.y = organized ? 0 : Math.sin(elapsed * 2.6) * 0.6;
+      this.paymentNodes.cardTerminal.position.y = 0.12 + (organized ? 0.03 : Math.abs(Math.sin(elapsed * 3.2)) * 0.12);
+      this.paymentNodes.boletoBlock.rotation.y = organized ? 0 : Math.cos(elapsed * 2.4) * 0.6;
+    }
+    if (this.clinicNodes && this.phaseDioramas?.fase_3_clinica?.visible) {
+      const pulse = 1 + Math.sin(elapsed * (organized ? 2.2 : 5.0)) * 0.07;
+      this.clinicNodes.crossV.scale.set(pulse, pulse, 1);
+      this.clinicNodes.crossH.scale.set(pulse, pulse, 1);
+      this.clinicNodes.medPillar.position.y = 0.13 + Math.sin(elapsed * 2.4) * (organized ? 0.02 : 0.08);
+      this.clinicNodes.enfPillar.position.y = 0.13 + Math.sin(elapsed * 2.4 + 1.2) * (organized ? 0.02 : 0.08);
+      this.clinicNodes.fisioPillar.position.y = 0.13 + Math.sin(elapsed * 2.4 + 2.4) * (organized ? 0.02 : 0.08);
     }
 
     // Partículas de celebração
@@ -1269,12 +1405,12 @@ export class OfficeScene3D {
         <div class="scene-fallback-card">
           <p class="scene-fallback-kicker">Modo Planta Baixa Interativa (WebGL indisponível neste dispositivo)</p>
           <h2>Escritório ByteCraft Solutions</h2>
-          <p>Clique em qualquer estação abaixo para explorar a Fase 1: <strong>O caos no PetShop</strong>.</p>
+          <p id="fallback-phase-desc">Clique em qualquer estação abaixo para explorar os projetos de POO.</p>
           <div class="scene-fallback-grid">
             <button type="button" class="fallback-station" data-station="meeting">
               <span class="fallback-icon">🗣️</span>
               <strong>Sala de Reunião</strong>
-              <small>Conversar com o Chefe Carlos e Dona Helena</small>
+              <small>Conversar com o Chefe Carlos e o cliente da fase</small>
             </button>
             <button type="button" class="fallback-station" data-station="workstation">
               <span class="fallback-icon">💻</span>
@@ -1300,6 +1436,11 @@ export class OfficeScene3D {
 
   update2DFallbackProgress() {
     const wsBtn = this.container.querySelector('[data-station="workstation"] small');
+    const meta = this.getPhaseDisplayMeta(this.progressState.phaseId || 'fase_1_petshop');
+    const desc = this.container.querySelector('#fallback-phase-desc');
+    if (desc) {
+      desc.textContent = `Projeto ativo: ${meta.ideTitle.replace('BYTECRAFT IDE // ', '')}. Clique em qualquer estação abaixo.`;
+    }
     if (wsBtn) {
       wsBtn.textContent = `Terminal de POO — ${this.progressState.completedTechnicalCount || 0}/4 etapas concluídas`;
     }

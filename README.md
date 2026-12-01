@@ -8,15 +8,12 @@ Projeto estruturado para atender à **Atividade Extensionista III (Análise)** d
 
 ## 1. Funcionalidades Principais
 
-- **Escritório 3D Low-Poly (Three.js):** cenário interativo da software house *ByteCraft Solutions* com movimentação acessível (`WASD`, setas ou clique no chão), interação por proximidade (`E`) ou clique direto nas estações, e reação visual em tempo real (monitores dinâmicos, rack de servidores com LEDs por etapa, maquete dos pets e partículas de conclusão). Inclui fallback automático em planta baixa 2D caso WebGL não esteja disponível.
-- **Fase 1 — "O caos no PetShop":**
-  1. **Sala de Reunião com o Chefe:** briefing interativo com o Tech Lead Carlos e a cliente Dona Helena (*PetShop Patinhas Felizes*).
-  2. **Caderno do Trainee (`C`):** acessível a qualquer momento com briefing/requisitos, **diagrama UML dinâmico** e **dicas graduais** (3 níveis por etapa com registro automático na telemetria).
-  3. **Estação de Trabalho (Terminal de POO):**
-     - **Etapa 1 — Herança e Classes:** modelagem da relação *"É-UM"* (`Animal` base; `Cachorro`, `Gato` e `Papagaio` subclasses; `Veterinario` e `NotaFiscal` fora da herança).
-     - **Etapa 2 — Atributos e Métodos:** distribuição de membros comuns e especializados com **feedback pedagógico imediato** quando um comportamento incompatível é atribuído.
-     - **Etapa 3 — Encapsulamento:** definição de visibilidade (`+` público, `#` protegido, `-` privado) com simulação de ataque de bugs.
-     - **Etapa 4 — Refatoração:** transformação de código legado procedural (`if/else if` repetitivo) para POO limpa com polimorfismo, encapsulamento e preview ao vivo.
+- **Escritório 3D Low-Poly (Three.js):** cenário interativo da software house *ByteCraft Solutions* com movimentação acessível (`WASD`, setas ou clique no chão), interação por proximidade (`E`) ou clique direto nas estações, e reação visual dinâmica conforme a fase ativa (maquete temática sobre a mesa, monitores dinâmicos, rack de servidores com LEDs por etapa, quadro UML e partículas de conclusão). Inclui fallback automático em planta baixa 2D caso WebGL não esteja disponível.
+- **Trilha Completa de 3 Fases de POO:**
+  - **Fase 1 — "O caos no PetShop" (PetShop Patinhas Felizes):** Classes, Herança (`Animal → Cachorro, Gato, Papagaio`), Atributos/Métodos, Encapsulamento (`+`/`#`/`-`) e Refatoração procedural.
+  - **Fase 2 — "O Labirinto dos Pagamentos" (TechNova E-commerce):** Abstração (`MetodoPagamento`), Polimorfismo Real (`PagamentoPix`, `PagamentoCartao`, `PagamentoBoleto`), Composição (`CarrinhoDeCompras`), Encapsulamento Financeiro (PCI) e Refatoração.
+  - **Fase 3 — "A Crise na Clínica Vida+" (Clínica Médica Vida+):** Desmontando uma *God Class* com Coesão, Baixo Acoplamento, Encapsulamento LGPD e Princípios SOLID (**SRP**, **OCP**, **DIP**).
+- **Caderno do Trainee (`C`):** acessível a qualquer momento em todas as fases com briefing/requisitos, **diagrama UML atualizado ao vivo** e **dicas graduais** (3 níveis por etapa com registro automático na telemetria).
 - **Acessibilidade:** controles integrados no HUD para **Alto Contraste** e **Aumento de Fonte**, persistidos e registrados na telemetria.
 - **Telemetria Automática + Fallback Local:** coleta `sessionId`, timestamps ISO, eventos (`session_start`, `meeting_completed`, `hint_opened`, `attempt_error`, `attempt_success`, `validation_result`, `phase_completed`, `accessibility_toggled`), categorias de erro (`heranca_especializacao`, `encapsulamento_visibilidade`, `refatoracao_duplicacao`, `outro`), tempo por etapa/sessão e `validationMs`. Envia de forma assíncrona via `fetch(..., { keepalive: true })` e `sendBeacon`, mantendo fila de reenvio automático em `localStorage`.
 - **Painel Admin Discreto (`Ctrl + Shift + A`):** autenticação por `X-Admin-Key`, KPIs consolidados, filtros, tabelas de sessões/eventos, mescla automática com dados locais, exportação em **`.txt`**, **`.csv`**, **`.json`**, cópia rápida do resumo e limpeza de dados de teste.
