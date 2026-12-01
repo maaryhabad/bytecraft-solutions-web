@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ByteCraft Solutions — Jogo Educativo 3D de POO</title>
+    <meta
+      name="description"
+      content="Jogo educativo Web 3D para ensino de Programação Orientada a Objetos (classes, herança, polimorfismo, encapsulamento e refatoração) — Fase 1: O caos no PetShop."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./style.css" />
+
+    <!-- Import Map para Three.js ES Modules compatível com GitHub Pages -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app-shell">
+      <!-- Palco 3D (WebGL Three.js) -->
+      <main id="scene-container" aria-label="Escritório 3D da ByteCraft Solutions"></main>
+
+      <!-- HUD Superior -->
+      <header class="hud-top" aria-label="Barra superior de progresso e acessibilidade">
+        <div class="hud-brand">
+          <div class="brand-mark" aria-hidden="true">BC</div>
+          <div>
+            <h1 class="brand-title">ByteCraft Solutions</h1>
+            <p class="brand-subtitle" id="hud-mission-hint">Fase 1: O caos no PetShop</p>
+          </div>
+        </div>
+
+        <nav class="hud-progress" id="hud-progress-pills" aria-label="Progresso das etapas da Fase 1"></nav>
+
+        <div class="hud-controls">
+          <button type="button" class="hud-btn hud-btn-accent" id="btn-open-notebook" title="Abrir Caderno do Trainee (Atalho: C)">
+            📘 Caderno
+          </button>
+          <button
+            type="button"
+            class="hud-btn"
+            id="btn-toggle-contrast"
+            aria-pressed="false"
+            title="Alternar modo Alto Contraste"
+          >
+            ◐ Contraste
+          </button>
+          <button
+            type="button"
+            class="hud-btn"
+            id="btn-toggle-font"
+            aria-pressed="false"
+            title="Alternar aumento de fonte"
+          >
+            A+ Fonte
+          </button>
+        </div>
+      </header>
+
+      <!-- Barra Inferior de Controles e Proximidade -->
+      <aside class="hud-bottom" aria-label="Controles de navegação e interação">
+        <div class="controls-legend">
+          <span><kbd>WASD</kbd> / <kbd>Setas</kbd> ou <strong>Clique</strong> para caminhar</span>
+          <span class="legend-sep">•</span>
+          <span><kbd>E</kbd> interagir</span>
+          <span class="legend-sep">•</span>
+          <span><kbd>C</kbd> caderno</span>
+        </div>
+
+        <div class="proximity-prompt hidden" id="proximity-prompt" role="status" aria-live="polite">
+          <span id="proximity-label">Estação</span>
+          <button type="button" class="btn btn-primary btn-sm" id="proximity-action-btn">[E] Interagir</button>
+        </div>
+
+        <div class="quick-nav">
+          <button type="button" class="hud-btn hud-btn-sm" id="quick-goto-meeting">Sala de Reunião</button>
+          <button type="button" class="hud-btn hud-btn-sm" id="quick-goto-workstation">Estação POO</button>
+        </div>
+      </aside>
+
+      <!-- Notificações Toast -->
+      <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+      <!-- Modal de Boas-Vindas -->
+      <div id="welcome-modal" class="modal-backdrop hidden" aria-hidden="true">
+        <div class="modal-card welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+          <header class="modal-header">
+            <div>
+              <p class="modal-kicker">Jogo Educativo Web 3D • Programação Orientada a Objetos</p>
+              <h2 id="welcome-title">Bem-vindo(a) à ByteCraft Solutions</h2>
+            </div>
+          </header>
+          <div class="modal-body">
+            <p class="welcome-lead">
+              Você acabou de iniciar como Trainee na software house <strong>ByteCraft Solutions</strong>.
+              Sua primeira missão é resgatar o sistema do <strong>PetShop Patinhas Felizes</strong> na
+              <strong>Fase 1: O caos no PetShop</strong>.
+            </p>
+            <div class="welcome-steps">
+              <div class="welcome-step">
+                <span class="welcome-step-num">1</span>
+                <div>
+                  <strong>Sala de Reunião</strong>
+                  <p>Fale com o Chefe Carlos e a Dona Helena para entender os bugs do sistema legado.</p>
+                </div>
+              </div>
+              <div class="welcome-step">
+                <span class="welcome-step-num">2</span>
+                <div>
+                  <strong>Caderno do Trainee</strong>
+                  <p>Consulte o briefing, o diagrama UML ao vivo e dicas graduais a qualquer momento (tecla <code>C</code>).</p>
+                </div>
+              </div>
+              <div class="welcome-step">
+                <span class="welcome-step-num">3</span>
+                <div>
+                  <strong>Estação de Trabalho</strong>
+                  <p>Resolva Herança, Atributos/Métodos, Encapsulamento e Refatoração vendo o escritório 3D reagir.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-start-direct-meeting">Ir Direto para a Reunião</button>
+            <button type="button" class="btn btn-primary" id="btn-start-game">Entrar no Escritório 3D</button>
+          </footer>
+        </div>
+      </div>
+
+      <!-- Modais Dinâmicos -->
+      <div id="meeting-modal" class="modal-backdrop hidden" aria-hidden="true"></div>
+      <div id="notebook-modal" class="modal-backdrop hidden" aria-hidden="true"></div>
+      <div id="workstation-modal" class="modal-backdrop hidden" aria-hidden="true"></div>
+      <div id="victory-modal" class="modal-backdrop hidden" aria-hidden="true"></div>
+      <div id="admin-modal" class="modal-backdrop hidden" aria-hidden="true"></div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

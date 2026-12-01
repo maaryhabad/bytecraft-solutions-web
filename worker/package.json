@@ -1,0 +1,18 @@
+{
+  "name": "bytecraft-telemetry-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker + D1 para coleta de telemetria e Painel Admin do jogo educativo ByteCraft Solutions",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create bytecraft-db",
+    "db:init:local": "wrangler d1 execute bytecraft-db --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute bytecraft-db --remote --file=./schema.sql",
+    "secret:admin": "wrangler secret put ADMIN_KEY"
+  },
+  "devDependencies": {
+    "wrangler": "^3.90.0"
+  }
+}
