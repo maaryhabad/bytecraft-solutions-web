@@ -94,7 +94,10 @@ export class OfficeScene3D {
 
   init() {
     try {
-      this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      this.renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
     } catch (err) {
       console.warn('WebGL indisponível, ativando mapa interativo 2D de fallback:', err);
       this.webglAvailable = false;
@@ -103,7 +106,10 @@ export class OfficeScene3D {
     }
 
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setSize(this.container.clientWidth || window.innerWidth, this.container.clientHeight || window.innerHeight);
+    this.renderer.setSize(
+      this.container.clientWidth || window.innerWidth,
+      this.container.clientHeight || window.innerHeight
+    );
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -114,7 +120,9 @@ export class OfficeScene3D {
     this.scene.background = new THREE.Color(0xe5edf4);
     this.scene.fog = new THREE.Fog(0xe5edf4, 18, 36);
 
-    const aspect = (this.container.clientWidth || window.innerWidth) / (this.container.clientHeight || window.innerHeight);
+    const aspect =
+      (this.container.clientWidth || window.innerWidth) /
+      (this.container.clientHeight || window.innerHeight);
     this.camera = new THREE.PerspectiveCamera(42, aspect, 0.1, 80);
     this.cameraOffset = new THREE.Vector3(0, 9.6, 11.4);
     this.cameraZoom = 1.0;
@@ -424,7 +432,11 @@ export class OfficeScene3D {
     clinicBase.position.set(0, 0.14, -0.15);
     clinicBase.castShadow = true;
 
-    const crossMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x991b1b, emissiveIntensity: 0.3 });
+    const crossMat = new THREE.MeshStandardMaterial({
+      color: 0xdc2626,
+      emissive: 0x991b1b,
+      emissiveIntensity: 0.3,
+    });
     const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.28, 0.09), crossMat);
     crossV.position.set(0, 0.42, -0.15);
     const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.09), crossMat);
@@ -748,8 +760,16 @@ export class OfficeScene3D {
     const kiosk = new THREE.Group();
     kiosk.rotation.y = -Math.PI / 2 - 0.35;
 
-    const chassisMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.25 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.35 });
+    const chassisMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      roughness: 0.45,
+      metalness: 0.25,
+    });
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      roughness: 0.4,
+      metalness: 0.35,
+    });
     const accentLedMat = new THREE.MeshStandardMaterial({
       color: 0x6366f1,
       emissive: 0x6366f1,
@@ -784,7 +804,11 @@ export class OfficeScene3D {
 
     const readerLed = new THREE.Mesh(
       new THREE.BoxGeometry(0.14, 0.03, 0.04),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.9 })
+      new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 0.9,
+      })
     );
     readerLed.position.set(0.26, 1.53, 0.24);
     kiosk.add(readerLed);
@@ -1035,7 +1059,13 @@ export class OfficeScene3D {
   updateVisualFeedback() {
     if (!this.webglAvailable) return;
 
-    const { phaseId = 'fase_1_petshop', meetingCompleted, completedTechnicalCount, phaseCompleted, completedStages } = this.progressState;
+    const {
+      phaseId = 'fase_1_petshop',
+      meetingCompleted,
+      completedTechnicalCount,
+      phaseCompleted,
+      completedStages,
+    } = this.progressState;
 
     // 0. Alterna a maquete 3D da mesa de reunião conforme a fase ativa
     if (this.phaseDioramas) {
@@ -1138,7 +1168,12 @@ export class OfficeScene3D {
   redrawMonitorCanvas() {
     if (!this.monitorCanvas) return;
     const ctx = this.monitorCanvas.getContext('2d');
-    const { phaseId = 'fase_1_petshop', meetingCompleted, completedTechnicalCount, phaseCompleted } = this.progressState;
+    const {
+      phaseId = 'fase_1_petshop',
+      meetingCompleted,
+      completedTechnicalCount,
+      phaseCompleted,
+    } = this.progressState;
     const meta = this.getPhaseDisplayMeta(phaseId);
 
     ctx.fillStyle = '#0f172a';
@@ -1174,10 +1209,26 @@ export class OfficeScene3D {
       ctx.fillText(`FASE ${meta.num} EM ANDAMENTO (${completedTechnicalCount}/4)`, 20, 92);
       ctx.fillStyle = '#cbd5e1';
       ctx.font = '17px monospace';
-      ctx.fillText(`Modelagem ...... ${this.progressState.completedStages?.heranca_classes ? '[OK]' : '[PENDENTE]'}`, 20, 136);
-      ctx.fillText(`Atributos ...... ${this.progressState.completedStages?.atributos_metodos ? '[OK]' : '[PENDENTE]'}`, 20, 168);
-      ctx.fillText(`Encapsulamento . ${this.progressState.completedStages?.encapsulamento ? '[OK]' : '[PENDENTE]'}`, 20, 200);
-      ctx.fillText(`Refatoração .... ${this.progressState.completedStages?.refatoracao ? '[OK]' : '[PENDENTE]'}`, 20, 232);
+      ctx.fillText(
+        `Modelagem ...... ${this.progressState.completedStages?.heranca_classes ? '[OK]' : '[PENDENTE]'}`,
+        20,
+        136
+      );
+      ctx.fillText(
+        `Atributos ...... ${this.progressState.completedStages?.atributos_metodos ? '[OK]' : '[PENDENTE]'}`,
+        20,
+        168
+      );
+      ctx.fillText(
+        `Encapsulamento . ${this.progressState.completedStages?.encapsulamento ? '[OK]' : '[PENDENTE]'}`,
+        20,
+        200
+      );
+      ctx.fillText(
+        `Refatoração .... ${this.progressState.completedStages?.refatoracao ? '[OK]' : '[PENDENTE]'}`,
+        20,
+        232
+      );
     }
 
     ctx.fillStyle = '#1e293b';
@@ -1258,7 +1309,11 @@ export class OfficeScene3D {
       this.scene.add(mesh);
       this.particles.push({
         mesh,
-        velocity: new THREE.Vector3(Math.cos(angle) * speed, 2.2 + Math.random() * 2.4, Math.sin(angle) * speed),
+        velocity: new THREE.Vector3(
+          Math.cos(angle) * speed,
+          2.2 + Math.random() * 2.4,
+          Math.sin(angle) * speed
+        ),
         life: 1.3 + Math.random() * 0.5,
         maxLife: 1.8,
       });
@@ -1307,7 +1362,18 @@ export class OfficeScene3D {
     window.addEventListener('keydown', (e) => {
       if (this.inputPaused) return;
       const code = e.code;
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) {
+      if (
+        [
+          'KeyW',
+          'KeyA',
+          'KeyS',
+          'KeyD',
+          'ArrowUp',
+          'ArrowDown',
+          'ArrowLeft',
+          'ArrowRight',
+        ].includes(code)
+      ) {
         this.keys.add(code);
         this.walkTarget = null;
         this.pendingStationOnArrival = null;
@@ -1461,8 +1527,14 @@ export class OfficeScene3D {
     }
 
     // Restrição às fronteiras do escritório
-    this.player.position.x = Math.max(this.bounds.minX, Math.min(this.bounds.maxX, this.player.position.x));
-    this.player.position.z = Math.max(this.bounds.minZ, Math.min(this.bounds.maxZ, this.player.position.z));
+    this.player.position.x = Math.max(
+      this.bounds.minX,
+      Math.min(this.bounds.maxX, this.player.position.x)
+    );
+    this.player.position.z = Math.max(
+      this.bounds.minZ,
+      Math.min(this.bounds.maxZ, this.player.position.z)
+    );
 
     // Animação simples de caminhada nos membros do avatar
     const { leftLeg, rightLeg, leftArm, rightArm } = this.player.userData;
@@ -1486,7 +1558,8 @@ export class OfficeScene3D {
     // Beacons flutuantes e destaque de hover/proximidade
     for (const st of this.stations) {
       if (st.beacon) {
-        st.beacon.position.y = st.beacon.userData.baseY + Math.sin(elapsed * 2.6 + st.position.x) * 0.14;
+        st.beacon.position.y =
+          st.beacon.userData.baseY + Math.sin(elapsed * 2.6 + st.position.x) * 0.14;
         st.beacon.rotation.y = elapsed * 1.4;
       }
       if (st.ring) {
@@ -1509,20 +1582,26 @@ export class OfficeScene3D {
       const chaosFactor = organized ? 0 : 1;
       this.petNodes.dog.rotation.y = organized ? 0.2 : Math.sin(elapsed * 2.2) * 0.8;
       this.petNodes.cat.rotation.y = organized ? 0 : Math.cos(elapsed * 2.5) * 0.9;
-      this.petNodes.parrot.position.y = organized ? 0.05 + Math.sin(elapsed * 3) * 0.04 : Math.abs(Math.sin(elapsed * 4.5)) * 0.22 * chaosFactor;
+      this.petNodes.parrot.position.y = organized
+        ? 0.05 + Math.sin(elapsed * 3) * 0.04
+        : Math.abs(Math.sin(elapsed * 4.5)) * 0.22 * chaosFactor;
     }
     if (this.paymentNodes && this.phaseDioramas?.fase_2_pagamentos?.visible) {
       this.paymentNodes.pixStand.rotation.y = organized ? 0 : Math.sin(elapsed * 2.6) * 0.6;
-      this.paymentNodes.cardTerminal.position.y = 0.12 + (organized ? 0.03 : Math.abs(Math.sin(elapsed * 3.2)) * 0.12);
+      this.paymentNodes.cardTerminal.position.y =
+        0.12 + (organized ? 0.03 : Math.abs(Math.sin(elapsed * 3.2)) * 0.12);
       this.paymentNodes.boletoBlock.rotation.y = organized ? 0 : Math.cos(elapsed * 2.4) * 0.6;
     }
     if (this.clinicNodes && this.phaseDioramas?.fase_3_clinica?.visible) {
       const pulse = 1 + Math.sin(elapsed * (organized ? 2.2 : 5.0)) * 0.07;
       this.clinicNodes.crossV.scale.set(pulse, pulse, 1);
       this.clinicNodes.crossH.scale.set(pulse, pulse, 1);
-      this.clinicNodes.medPillar.position.y = 0.13 + Math.sin(elapsed * 2.4) * (organized ? 0.02 : 0.08);
-      this.clinicNodes.enfPillar.position.y = 0.13 + Math.sin(elapsed * 2.4 + 1.2) * (organized ? 0.02 : 0.08);
-      this.clinicNodes.fisioPillar.position.y = 0.13 + Math.sin(elapsed * 2.4 + 2.4) * (organized ? 0.02 : 0.08);
+      this.clinicNodes.medPillar.position.y =
+        0.13 + Math.sin(elapsed * 2.4) * (organized ? 0.02 : 0.08);
+      this.clinicNodes.enfPillar.position.y =
+        0.13 + Math.sin(elapsed * 2.4 + 1.2) * (organized ? 0.02 : 0.08);
+      this.clinicNodes.fisioPillar.position.y =
+        0.13 + Math.sin(elapsed * 2.4 + 2.4) * (organized ? 0.02 : 0.08);
     }
 
     // Partículas de celebração
@@ -1557,7 +1636,9 @@ export class OfficeScene3D {
 
     if ((closest?.id || null) !== (this.nearestStation?.id || null)) {
       this.nearestStation = closest;
-      this.onProximityChange(closest ? { id: closest.id, label: closest.label, actionHint: closest.actionHint } : null);
+      this.onProximityChange(
+        closest ? { id: closest.id, label: closest.label, actionHint: closest.actionHint } : null
+      );
     }
   }
 

@@ -1,0 +1,50 @@
+name: CI — Qualidade, Linters e Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gates:
+    name: Linters, Formatação e Testes (Node 22)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependências de desenvolvimento
+        run: npm ci
+
+      - name: Executar Linters (ESLint + Stylelint + HTMLHint)
+        run: npm run lint
+
+      - name: Verificar formatação (Prettier)
+        run: npm run format:check
+
+      - name: Executar suíte de testes com cobertura (Vitest + V8)
+        run: npm run test:coverage
+
+      - name: Validar sintaxe do Cloudflare Worker e schema SQL
+        run: |
+          node --check worker/src/index.js
+          test -s worker/schema.sql
+
+      - name: Publicar artefato de cobertura de código
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 14

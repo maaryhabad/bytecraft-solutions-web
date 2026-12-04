@@ -23,10 +23,22 @@ export const PHASE_1_DATA = {
     'Refatoração Limpa',
   ],
   cheatsheet: [
-    { term: 'Herança', desc: 'Relação "É-UM" (subclasses herdam atributos e contratos da superclasse).' },
-    { term: 'Polimorfismo', desc: 'Mesmo método (emitirSom()), comportamentos especializados em cada classe.' },
-    { term: 'Encapsulamento', desc: '- privado, # protegido, + público para proteger integridade dos dados.' },
-    { term: 'Refatoração', desc: 'Melhorar a estrutura interna sem perder validações e eliminando duplicação.' },
+    {
+      term: 'Herança',
+      desc: 'Relação "É-UM" (subclasses herdam atributos e contratos da superclasse).',
+    },
+    {
+      term: 'Polimorfismo',
+      desc: 'Mesmo método (emitirSom()), comportamentos especializados em cada classe.',
+    },
+    {
+      term: 'Encapsulamento',
+      desc: '- privado, # protegido, + público para proteger integridade dos dados.',
+    },
+    {
+      term: 'Refatoração',
+      desc: 'Melhorar a estrutura interna sem perder validações e eliminando duplicação.',
+    },
   ],
   umlConfig: {
     baseName: 'Animal',
@@ -76,14 +88,16 @@ export const PHASE_1_DATA = {
       role: 'Cliente',
       avatar: '🐾',
       text: 'Nosso sistema antigo mistura tudo numa lista genérica! Ontem um cachorro apareceu com "voar()" no cadastro, e um bug externo zerou o histórico médico e o CPF de vários tutores.',
-      highlight: 'Problemas detectados: falta de Herança, comportamentos misturados e dados sem Encapsulamento.',
+      highlight:
+        'Problemas detectados: falta de Herança, comportamentos misturados e dados sem Encapsulamento.',
     },
     {
       speaker: 'Carlos (Tech Lead — ByteCraft)',
       role: 'Mentor',
       avatar: '👨‍💻',
       text: 'Além disso, o código de atendimento tem dezenas de if/else repetidos checando tipo de animal. Use seu Caderno do Trainee sempre que precisar de revisão ou dicas e siga até a Estação de Trabalho para resolver as 4 etapas!',
-      highlight: 'Etapas no Terminal: 1) Herança  2) Atributos/Métodos  3) Encapsulamento  4) Refatoração.',
+      highlight:
+        'Etapas no Terminal: 1) Herança  2) Atributos/Métodos  3) Encapsulamento  4) Refatoração.',
     },
   ],
 
@@ -171,12 +185,42 @@ export const PHASE_1_DATA = {
   },
 
   stage1Entities: [
-    { id: 'Animal', label: 'Animal', hint: 'Representa o conceito geral de todos os pets atendidos.', expectedRole: 'base' },
-    { id: 'Cachorro', label: 'Cachorro', hint: 'Espécie canina atendida no PetShop.', expectedRole: 'subclass' },
-    { id: 'Gato', label: 'Gato', hint: 'Espécie felina atendida no PetShop.', expectedRole: 'subclass' },
-    { id: 'Papagaio', label: 'Papagaio', hint: 'Ave atendida no PetShop.', expectedRole: 'subclass' },
-    { id: 'Veterinario', label: 'Veterinario', hint: 'Profissional responsável pelas consultas clínicas.', expectedRole: 'external' },
-    { id: 'NotaFiscal', label: 'NotaFiscal', hint: 'Documento fiscal emitido após o pagamento do serviço.', expectedRole: 'external' },
+    {
+      id: 'Animal',
+      label: 'Animal',
+      hint: 'Representa o conceito geral de todos os pets atendidos.',
+      expectedRole: 'base',
+    },
+    {
+      id: 'Cachorro',
+      label: 'Cachorro',
+      hint: 'Espécie canina atendida no PetShop.',
+      expectedRole: 'subclass',
+    },
+    {
+      id: 'Gato',
+      label: 'Gato',
+      hint: 'Espécie felina atendida no PetShop.',
+      expectedRole: 'subclass',
+    },
+    {
+      id: 'Papagaio',
+      label: 'Papagaio',
+      hint: 'Ave atendida no PetShop.',
+      expectedRole: 'subclass',
+    },
+    {
+      id: 'Veterinario',
+      label: 'Veterinario',
+      hint: 'Profissional responsável pelas consultas clínicas.',
+      expectedRole: 'external',
+    },
+    {
+      id: 'NotaFiscal',
+      label: 'NotaFiscal',
+      hint: 'Documento fiscal emitido após o pagamento do serviço.',
+      expectedRole: 'external',
+    },
   ],
 
   stage2Classes: [
@@ -187,25 +231,146 @@ export const PHASE_1_DATA = {
   ],
 
   stage2Members: [
-    { id: 'nome', signature: 'nome: string', kind: 'atributo', expectedClass: 'Animal', reasonCommon: 'Todo animal do PetShop possui um nome. Mantê-lo em Animal evita repetir esse atributo em cada subclasse.' },
-    { id: 'idade', signature: 'idade: number', kind: 'atributo', expectedClass: 'Animal', reasonCommon: 'Idade é uma característica universal dos animais atendidos — pertence à superclasse Animal.' },
-    { id: 'emitirSom', signature: 'emitirSom(): string', kind: 'metodo', expectedClass: 'Animal', reasonCommon: 'emitirSom() define o contrato polimórfico em Animal; cada subclasse pode especializar o som emitido.' },
-    { id: 'raca', signature: 'raca: string', kind: 'atributo', expectedClass: 'Cachorro', reasonSpecific: 'No contexto deste cadastro do PetShop, raca especializa os cães (ex.: Labrador, Poodle).' },
-    { id: 'latir', signature: 'latir(): void', kind: 'metodo', expectedClass: 'Cachorro', reasonSpecific: 'Latir é um comportamento específico da classe Cachorro.' },
-    { id: 'buscarBolinha', signature: 'buscarBolinha(): void', kind: 'metodo', expectedClass: 'Cachorro', reasonSpecific: 'buscarBolinha() é uma recreação específica modelada para Cachorro.' },
-    { id: 'pelagem', signature: 'pelagem: string', kind: 'atributo', expectedClass: 'Gato', reasonSpecific: 'O atributo pelagem (curta, longa, tricolor) especializa a ficha de Gato.' },
-    { id: 'miar', signature: 'miar(): void', kind: 'metodo', expectedClass: 'Gato', reasonSpecific: 'Miar é um comportamento exclusivo da subclasse Gato.' },
-    { id: 'envergaduraAsas', signature: 'envergaduraAsas: number', kind: 'atributo', expectedClass: 'Papagaio', reasonSpecific: 'Apenas aves como Papagaio possuem asas e envergaduraAsas.' },
-    { id: 'voar', signature: 'voar(): void', kind: 'metodo', expectedClass: 'Papagaio', reasonSpecific: 'Voar é comportamento específico de Papagaio — jamais deve ser atribuído a Cachorro ou Gato!' },
+    {
+      id: 'nome',
+      signature: 'nome: string',
+      kind: 'atributo',
+      expectedClass: 'Animal',
+      reasonCommon:
+        'Todo animal do PetShop possui um nome. Mantê-lo em Animal evita repetir esse atributo em cada subclasse.',
+    },
+    {
+      id: 'idade',
+      signature: 'idade: number',
+      kind: 'atributo',
+      expectedClass: 'Animal',
+      reasonCommon:
+        'Idade é uma característica universal dos animais atendidos — pertence à superclasse Animal.',
+    },
+    {
+      id: 'emitirSom',
+      signature: 'emitirSom(): string',
+      kind: 'metodo',
+      expectedClass: 'Animal',
+      reasonCommon:
+        'emitirSom() define o contrato polimórfico em Animal; cada subclasse pode especializar o som emitido.',
+    },
+    {
+      id: 'raca',
+      signature: 'raca: string',
+      kind: 'atributo',
+      expectedClass: 'Cachorro',
+      reasonSpecific:
+        'No contexto deste cadastro do PetShop, raca especializa os cães (ex.: Labrador, Poodle).',
+    },
+    {
+      id: 'latir',
+      signature: 'latir(): void',
+      kind: 'metodo',
+      expectedClass: 'Cachorro',
+      reasonSpecific: 'Latir é um comportamento específico da classe Cachorro.',
+    },
+    {
+      id: 'buscarBolinha',
+      signature: 'buscarBolinha(): void',
+      kind: 'metodo',
+      expectedClass: 'Cachorro',
+      reasonSpecific: 'buscarBolinha() é uma recreação específica modelada para Cachorro.',
+    },
+    {
+      id: 'pelagem',
+      signature: 'pelagem: string',
+      kind: 'atributo',
+      expectedClass: 'Gato',
+      reasonSpecific: 'O atributo pelagem (curta, longa, tricolor) especializa a ficha de Gato.',
+    },
+    {
+      id: 'miar',
+      signature: 'miar(): void',
+      kind: 'metodo',
+      expectedClass: 'Gato',
+      reasonSpecific: 'Miar é um comportamento exclusivo da subclasse Gato.',
+    },
+    {
+      id: 'envergaduraAsas',
+      signature: 'envergaduraAsas: number',
+      kind: 'atributo',
+      expectedClass: 'Papagaio',
+      reasonSpecific: 'Apenas aves como Papagaio possuem asas e envergaduraAsas.',
+    },
+    {
+      id: 'voar',
+      signature: 'voar(): void',
+      kind: 'metodo',
+      expectedClass: 'Papagaio',
+      reasonSpecific:
+        'Voar é comportamento específico de Papagaio — jamais deve ser atribuído a Cachorro ou Gato!',
+    },
   ],
 
   stage3Members: [
-    { id: 'historicoMedico', owner: 'Animal', member: 'historicoMedico: Vacina[]', context: 'Prontuário clínico com vacinas e alergias do pet.', expectedVisibility: 'private', bugScenario: 'Bug externo tenta executar `pet.historicoMedico = []` apagando o prontuário.', explanation: 'Deve ser PRIVADO (-): apenas métodos validados da própria classe Animal devem modificar o prontuário.' },
-    { id: 'cpfTutor', owner: 'Tutor', member: 'cpfTutor: string', context: 'Documento pessoal sensível do responsável (LGPD).', expectedVisibility: 'private', bugScenario: 'Módulo de relatório tenta ler e alterar `tutor.cpfTutor` sem mascaramento.', explanation: 'Deve ser PRIVADO (-): dados pessoais sensíveis ficam protegidos e só são expostos via método seguro.' },
-    { id: 'energiaBase', owner: 'Animal', member: 'energiaBase: number', context: 'Nível interno de energia usado pelas subclasses ao brincar ou voar.', expectedVisibility: 'protected', bugScenario: 'Subclasses (Cachorro/Papagaio) precisam ajustar energia, mas código externo não pode zerá-la.', explanation: 'Deve ser PROTEGIDO (#): impede alteração externa direta, mas permite que as subclasses de Animal acessem o valor.' },
-    { id: 'emitirSom_vis', owner: 'Animal', member: 'emitirSom(): string', context: 'Método usado pela recepção para identificar o comportamento do pet.', expectedVisibility: 'public', bugScenario: 'Sistema de atendimento chama `animal.emitirSom()` durante o check-in.', explanation: 'Deve ser PÚBLICO (+): faz parte da interface pública polimórfica que outros módulos invocam.' },
-    { id: 'registrarVacina', owner: 'Animal', member: 'registrarVacina(vacina): boolean', context: 'Método seguro que valida a data/lote antes de salvar no histórico médico.', expectedVisibility: 'public', bugScenario: 'Veterinário chama `animal.registrarVacina("Antirrábica")` pela tela de consulta.', explanation: 'Deve ser PÚBLICO (+): é a porta de entrada controlada que protege o atributo privado historicoMedico.' },
-    { id: 'saldoConta', owner: 'Tutor', member: 'saldoConta: number', context: 'Saldo de créditos do cliente no PetShop.', expectedVisibility: 'private', bugScenario: 'Bug de carrinho tenta fazer `tutor.saldoConta = -9999` diretamente.', explanation: 'Deve ser PRIVADO (-): alterações financeiras devem passar apenas por métodos validados como creditar() e debitar().' },
+    {
+      id: 'historicoMedico',
+      owner: 'Animal',
+      member: 'historicoMedico: Vacina[]',
+      context: 'Prontuário clínico com vacinas e alergias do pet.',
+      expectedVisibility: 'private',
+      bugScenario: 'Bug externo tenta executar `pet.historicoMedico = []` apagando o prontuário.',
+      explanation:
+        'Deve ser PRIVADO (-): apenas métodos validados da própria classe Animal devem modificar o prontuário.',
+    },
+    {
+      id: 'cpfTutor',
+      owner: 'Tutor',
+      member: 'cpfTutor: string',
+      context: 'Documento pessoal sensível do responsável (LGPD).',
+      expectedVisibility: 'private',
+      bugScenario: 'Módulo de relatório tenta ler e alterar `tutor.cpfTutor` sem mascaramento.',
+      explanation:
+        'Deve ser PRIVADO (-): dados pessoais sensíveis ficam protegidos e só são expostos via método seguro.',
+    },
+    {
+      id: 'energiaBase',
+      owner: 'Animal',
+      member: 'energiaBase: number',
+      context: 'Nível interno de energia usado pelas subclasses ao brincar ou voar.',
+      expectedVisibility: 'protected',
+      bugScenario:
+        'Subclasses (Cachorro/Papagaio) precisam ajustar energia, mas código externo não pode zerá-la.',
+      explanation:
+        'Deve ser PROTEGIDO (#): impede alteração externa direta, mas permite que as subclasses de Animal acessem o valor.',
+    },
+    {
+      id: 'emitirSom_vis',
+      owner: 'Animal',
+      member: 'emitirSom(): string',
+      context: 'Método usado pela recepção para identificar o comportamento do pet.',
+      expectedVisibility: 'public',
+      bugScenario: 'Sistema de atendimento chama `animal.emitirSom()` durante o check-in.',
+      explanation:
+        'Deve ser PÚBLICO (+): faz parte da interface pública polimórfica que outros módulos invocam.',
+    },
+    {
+      id: 'registrarVacina',
+      owner: 'Animal',
+      member: 'registrarVacina(vacina): boolean',
+      context: 'Método seguro que valida a data/lote antes de salvar no histórico médico.',
+      expectedVisibility: 'public',
+      bugScenario:
+        'Veterinário chama `animal.registrarVacina("Antirrábica")` pela tela de consulta.',
+      explanation:
+        'Deve ser PÚBLICO (+): é a porta de entrada controlada que protege o atributo privado historicoMedico.',
+    },
+    {
+      id: 'saldoConta',
+      owner: 'Tutor',
+      member: 'saldoConta: number',
+      context: 'Saldo de créditos do cliente no PetShop.',
+      expectedVisibility: 'private',
+      bugScenario: 'Bug de carrinho tenta fazer `tutor.saldoConta = -9999` diretamente.',
+      explanation:
+        'Deve ser PRIVADO (-): alterações financeiras devem passar apenas por métodos validados como creditar() e debitar().',
+    },
   ],
 
   stage4LegacyCode: `// CÓDIGO LEGADO PROCEDURAL (CAOS NO PETSHOP)
@@ -231,21 +396,73 @@ function processarAtendimento(listaAnimais) {
     {
       id: 'polimorfismo',
       title: 'Decisão 1 — Eliminar cadeia repetitiva de if / else if',
-      prompt: 'Como substituir as verificações `if (pet.tipo === ...)` para que novos animais possam ser adicionados sem alterar `processarAtendimento`?',
+      prompt:
+        'Como substituir as verificações `if (pet.tipo === ...)` para que novos animais possam ser adicionados sem alterar `processarAtendimento`?',
       options: [
-        { id: 'switch_tipo', label: 'Trocar os if/else por um switch(pet.tipo) com um case para cada animal.', correct: false, errorCategory: 'refatoracao_duplicacao', feedback: 'Um switch(pet.tipo) continua acoplado a strings mágicas e exige modificar essa função toda vez que surgir uma nova espécie. Em POO, usamos polimorfismo!', previewSnippet: `  // Ainda acoplado a strings mágicas:\n  switch (pet.tipo) { case "cachorro": ... }` },
-        { id: 'polimorfismo_ok', label: 'Usar Polimorfismo: invocar `animal.emitirSom()` e `animal.realizarCuidado()` diretamente em cada instância.', correct: true, feedback: 'Excelente! Com polimorfismo, `processarAtendimento` trata qualquer `Animal` de forma uniforme e aberta à extensão.', previewSnippet: `function processarAtendimento(animais) {\n  for (const animal of animais) {\n    console.log(\`\${animal.obterNome()}: \${animal.emitirSom()}\`);\n    animal.realizarCuidado();\n  }\n}` },
-        { id: 'funcoes_copiadas', label: 'Criar três funções separadas (atenderCachorro, atenderGato, atenderPapagaio) copiando o laço for.', correct: false, errorCategory: 'refatoracao_duplicacao', feedback: 'Copiar o mesmo laço em três funções aumenta a duplicação de código (viola DRY) e dificulta a manutenção.', previewSnippet: `  // Código duplicado em 3 funções diferentes...` },
+        {
+          id: 'switch_tipo',
+          label: 'Trocar os if/else por um switch(pet.tipo) com um case para cada animal.',
+          correct: false,
+          errorCategory: 'refatoracao_duplicacao',
+          feedback:
+            'Um switch(pet.tipo) continua acoplado a strings mágicas e exige modificar essa função toda vez que surgir uma nova espécie. Em POO, usamos polimorfismo!',
+          previewSnippet: `  // Ainda acoplado a strings mágicas:\n  switch (pet.tipo) { case "cachorro": ... }`,
+        },
+        {
+          id: 'polimorfismo_ok',
+          label:
+            'Usar Polimorfismo: invocar `animal.emitirSom()` e `animal.realizarCuidado()` diretamente em cada instância.',
+          correct: true,
+          feedback:
+            'Excelente! Com polimorfismo, `processarAtendimento` trata qualquer `Animal` de forma uniforme e aberta à extensão.',
+          previewSnippet: `function processarAtendimento(animais) {\n  for (const animal of animais) {\n    console.log(\`\${animal.obterNome()}: \${animal.emitirSom()}\`);\n    animal.realizarCuidado();\n  }\n}`,
+        },
+        {
+          id: 'funcoes_copiadas',
+          label:
+            'Criar três funções separadas (atenderCachorro, atenderGato, atenderPapagaio) copiando o laço for.',
+          correct: false,
+          errorCategory: 'refatoracao_duplicacao',
+          feedback:
+            'Copiar o mesmo laço em três funções aumenta a duplicação de código (viola DRY) e dificulta a manutenção.',
+          previewSnippet: `  // Código duplicado em 3 funções diferentes...`,
+        },
       ],
     },
     {
       id: 'extracao_validacao',
       title: 'Decisão 2 — Eliminar validação duplicada e acesso direto ao histórico',
-      prompt: 'A checagem `if (!pet.nome || pet.peso <= 0)` e `pet.historico.push(...)` está repetida 3 vezes. Qual a melhor refatoração?',
+      prompt:
+        'A checagem `if (!pet.nome || pet.peso <= 0)` e `pet.historico.push(...)` está repetida 3 vezes. Qual a melhor refatoração?',
       options: [
-        { id: 'duplicar_subclasses', label: 'Copiar a validação de peso e nome dentro de Cachorro, Gato e Papagaio separadamente.', correct: false, errorCategory: 'refatoracao_duplicacao', feedback: 'Se a regra é igual para todos os animais, copiá-la nas subclasses gera duplicação. Centralize o que é comum na classe base Animal!', previewSnippet: `  // Validação repetida nas 3 subclasses...` },
-        { id: 'centralizar_base', label: 'Centralizar a validação no construtor/setter da classe base `Animal` e usar o método encapsulado `registrarCuidado()`.', correct: true, feedback: 'Perfeito! Regra definida uma única vez em `Animal` (DRY) e histórico protegido por encapsulamento.', previewSnippet: `class Animal {\n  #historico = [];\n  constructor(nome, peso) {\n    if (!nome || peso <= 0) throw new Error("Dados inválidos");\n    this.nome = nome;\n    this.peso = peso;\n  }\n  registrarCuidado(item) { this.#historico.push(item); }\n}` },
-        { id: 'remover_validacao', label: 'Apagar a validação de nome e peso para deixar o código mais curto.', correct: false, errorCategory: 'encapsulamento_visibilidade', feedback: 'Refatorar melhora a estrutura SEM remover proteções de integridade! Sem validação, objetos inválidos voltam a causar bugs.', previewSnippet: `  // Sem validação: dados inválidos entram no sistema!` },
+        {
+          id: 'duplicar_subclasses',
+          label:
+            'Copiar a validação de peso e nome dentro de Cachorro, Gato e Papagaio separadamente.',
+          correct: false,
+          errorCategory: 'refatoracao_duplicacao',
+          feedback:
+            'Se a regra é igual para todos os animais, copiá-la nas subclasses gera duplicação. Centralize o que é comum na classe base Animal!',
+          previewSnippet: `  // Validação repetida nas 3 subclasses...`,
+        },
+        {
+          id: 'centralizar_base',
+          label:
+            'Centralizar a validação no construtor/setter da classe base `Animal` e usar o método encapsulado `registrarCuidado()`.',
+          correct: true,
+          feedback:
+            'Perfeito! Regra definida uma única vez em `Animal` (DRY) e histórico protegido por encapsulamento.',
+          previewSnippet: `class Animal {\n  #historico = [];\n  constructor(nome, peso) {\n    if (!nome || peso <= 0) throw new Error("Dados inválidos");\n    this.nome = nome;\n    this.peso = peso;\n  }\n  registrarCuidado(item) { this.#historico.push(item); }\n}`,
+        },
+        {
+          id: 'remover_validacao',
+          label: 'Apagar a validação de nome e peso para deixar o código mais curto.',
+          correct: false,
+          errorCategory: 'encapsulamento_visibilidade',
+          feedback:
+            'Refatorar melhora a estrutura SEM remover proteções de integridade! Sem validação, objetos inválidos voltam a causar bugs.',
+          previewSnippet: `  // Sem validação: dados inválidos entram no sistema!`,
+        },
       ],
     },
     {
@@ -253,9 +470,34 @@ function processarAtendimento(listaAnimais) {
       title: 'Decisão 3 — Substituir objetos genéricos da lista do PetShop',
       prompt: 'Como os pets devem ser criados e passados para `processarAtendimento(animais)`?',
       options: [
-        { id: 'instancias_reais', label: 'Instanciar subclasses reais (`new Cachorro(...)`, `new Gato(...)`, `new Papagaio(...)`) em um array polimórfico.', correct: true, feedback: 'Muito bem! Cada objeto agora nasce com sua própria classe, estado encapsulado e comportamento polimórfico.', previewSnippet: `const filaPetShop = [\n  new Cachorro("Thor", 14, "Labrador"),\n  new Gato("Luna", 4.2, "Siamês"),\n  new Papagaio("Loro", 0.45, 38),\n];\nprocessarAtendimento(filaPetShop);` },
-        { id: 'flags_booleanas', label: 'Continuar com objetos literais e adicionar flags como `{ ehCachorro: true, podeVoar: false }`.', correct: false, errorCategory: 'refatoracao_duplicacao', feedback: 'Flags booleanas em objetos genéricos mantêm o caos original: atributos irrelevantes se misturam e não há garantia de comportamento.', previewSnippet: `  // Objetos inchados com flags contraditórias...` },
-        { id: 'strings_csv', label: 'Armazenar cada pet como uma string separada por vírgula ("Thor,cachorro,14").', correct: false, errorCategory: 'outro', feedback: 'Strings soltas obrigam fazer parsing manual o tempo todo e desperdiçam todos os benefícios da modelagem orientada a objetos.', previewSnippet: `  // Strings soltas sem tipagem nem métodos...` },
+        {
+          id: 'instancias_reais',
+          label:
+            'Instanciar subclasses reais (`new Cachorro(...)`, `new Gato(...)`, `new Papagaio(...)`) em um array polimórfico.',
+          correct: true,
+          feedback:
+            'Muito bem! Cada objeto agora nasce com sua própria classe, estado encapsulado e comportamento polimórfico.',
+          previewSnippet: `const filaPetShop = [\n  new Cachorro("Thor", 14, "Labrador"),\n  new Gato("Luna", 4.2, "Siamês"),\n  new Papagaio("Loro", 0.45, 38),\n];\nprocessarAtendimento(filaPetShop);`,
+        },
+        {
+          id: 'flags_booleanas',
+          label:
+            'Continuar com objetos literais e adicionar flags como `{ ehCachorro: true, podeVoar: false }`.',
+          correct: false,
+          errorCategory: 'refatoracao_duplicacao',
+          feedback:
+            'Flags booleanas em objetos genéricos mantêm o caos original: atributos irrelevantes se misturam e não há garantia de comportamento.',
+          previewSnippet: `  // Objetos inchados com flags contraditórias...`,
+        },
+        {
+          id: 'strings_csv',
+          label: 'Armazenar cada pet como uma string separada por vírgula ("Thor,cachorro,14").',
+          correct: false,
+          errorCategory: 'outro',
+          feedback:
+            'Strings soltas obrigam fazer parsing manual o tempo todo e desperdiçam todos os benefícios da modelagem orientada a objetos.',
+          previewSnippet: `  // Strings soltas sem tipagem nem métodos...`,
+        },
       ],
     },
   ],
@@ -281,10 +523,22 @@ export const PHASE_2_DATA = {
     'Composição ("TEM-UM") vs Herança',
   ],
   cheatsheet: [
-    { term: 'Abstração', desc: 'Define um contrato comum (MetodoPagamento) ocultando detalhes específicos de cada meio.' },
-    { term: 'Composição ("TEM-UM")', desc: 'CarrinhoDeCompras USA um MetodoPagamento em vez de herdar dele.' },
-    { term: 'Polimorfismo', desc: 'O checkout chama metodo.processar(valor) sem precisar saber se é Pix, Cartão ou Boleto.' },
-    { term: 'Segurança PCI', desc: 'CVV, número do cartão e chave Pix ficam privados (-) com acesso controlado.' },
+    {
+      term: 'Abstração',
+      desc: 'Define um contrato comum (MetodoPagamento) ocultando detalhes específicos de cada meio.',
+    },
+    {
+      term: 'Composição ("TEM-UM")',
+      desc: 'CarrinhoDeCompras USA um MetodoPagamento em vez de herdar dele.',
+    },
+    {
+      term: 'Polimorfismo',
+      desc: 'O checkout chama metodo.processar(valor) sem precisar saber se é Pix, Cartão ou Boleto.',
+    },
+    {
+      term: 'Segurança PCI',
+      desc: 'CVV, número do cartão e chave Pix ficam privados (-) com acesso controlado.',
+    },
   ],
   umlConfig: {
     baseName: 'MetodoPagamento',
@@ -326,87 +580,298 @@ export const PHASE_2_DATA = {
       role: 'Mentor',
       avatar: '👨‍💻',
       text: 'Parabéns pela entrega do PetShop! Você subiu de nível na ByteCraft. Nosso novo cliente é a TechNova E-commerce, e o problema aqui é ainda mais estratégico: Abstração e Polimorfismo em pagamentos.',
-      highlight: 'Novo desafio: modelar contratos abstratos sem acoplar o carrinho a um tipo fixo de pagamento.',
+      highlight:
+        'Novo desafio: modelar contratos abstratos sem acoplar o carrinho a um tipo fixo de pagamento.',
     },
     {
       speaker: 'Marcos (Gerente de Operações — TechNova)',
       role: 'Cliente',
       avatar: '💳',
       text: 'Toda vez que lançamos um meio de pagamento novo — Pix, Cartão ou Boleto — o checkout inteiro quebra! Pior: ontem um script de analytics leu o CVV e o número completo do cartão de clientes porque estavam públicos!',
-      highlight: 'Falhas críticas: código preso em if/else por tipo, herança indevida no Carrinho e dados financeiros expostos.',
+      highlight:
+        'Falhas críticas: código preso em if/else por tipo, herança indevida no Carrinho e dados financeiros expostos.',
     },
     {
       speaker: 'Carlos (Tech Lead — ByteCraft)',
       role: 'Mentor',
       avatar: '👨‍💻',
       text: 'Vamos criar a classe abstrata MetodoPagamento com o contrato processar(valor), especializar Pix, Cartão e Boleto, blindar dados PCI e fazer o Carrinho usar Composição! Vá à Estação de Trabalho quando estiver pronto(a).',
-      highlight: 'Lembrete: CarrinhoDeCompras "USA" um MetodoPagamento (Composição), ele NÃO "É-UM" MetodoPagamento!',
+      highlight:
+        'Lembrete: CarrinhoDeCompras "USA" um MetodoPagamento (Composição), ele NÃO "É-UM" MetodoPagamento!',
     },
   ],
 
   hintsByStage: {
     reuniao_chefe: [
-      { level: 1, title: 'Dica 1 — Contexto da Fase 2', text: 'Conclua o briefing com Carlos e Marcos na Sala de Reunião para desbloquear o Terminal de POO da Fase 2.' },
-      { level: 2, title: 'Dica 2 — Foco da Fase 2', text: 'Nesta fase o destaque é diferenciar Herança ("É-UM") de Composição ("TEM-UM" / "USA-UM") e usar classes abstratas.' },
+      {
+        level: 1,
+        title: 'Dica 1 — Contexto da Fase 2',
+        text: 'Conclua o briefing com Carlos e Marcos na Sala de Reunião para desbloquear o Terminal de POO da Fase 2.',
+      },
+      {
+        level: 2,
+        title: 'Dica 2 — Foco da Fase 2',
+        text: 'Nesta fase o destaque é diferenciar Herança ("É-UM") de Composição ("TEM-UM" / "USA-UM") e usar classes abstratas.',
+      },
     ],
     heranca_classes: [
-      { level: 1, title: 'Dica 1 — Qual é o contrato abstrato?', text: 'MetodoPagamento representa o contrato geral para qualquer forma de pagamento da loja.' },
-      { level: 2, title: 'Dica 2 — Herança vs Composição', text: 'Pergunte: "CarrinhoDeCompras É um MetodoPagamento?" Não! Ele apenas utiliza um MetodoPagamento para cobrar.' },
-      { level: 3, title: 'Dica 3 — Mapeamento completo', text: 'MetodoPagamento = Base Abstrata; PagamentoPix, PagamentoCartao e PagamentoBoleto = Subclasses; CarrinhoDeCompras e Cliente = Externas (não herdam).' },
+      {
+        level: 1,
+        title: 'Dica 1 — Qual é o contrato abstrato?',
+        text: 'MetodoPagamento representa o contrato geral para qualquer forma de pagamento da loja.',
+      },
+      {
+        level: 2,
+        title: 'Dica 2 — Herança vs Composição',
+        text: 'Pergunte: "CarrinhoDeCompras É um MetodoPagamento?" Não! Ele apenas utiliza um MetodoPagamento para cobrar.',
+      },
+      {
+        level: 3,
+        title: 'Dica 3 — Mapeamento completo',
+        text: 'MetodoPagamento = Base Abstrata; PagamentoPix, PagamentoCartao e PagamentoBoleto = Subclasses; CarrinhoDeCompras e Cliente = Externas (não herdam).',
+      },
     ],
     atributos_metodos: [
-      { level: 1, title: 'Dica 1 — O que vai no contrato abstrato?', text: 'Todo pagamento possui valor, precisa validarValor() e implementa o contrato polimórfico processar(valor).' },
-      { level: 2, title: 'Dica 2 — Regras específicas por meio', text: 'Pix tem chavePix e gerarQrCode(); Cartão tem parcelas, autorizarOperadora() e estornarParcela(); Boleto tem linhaDigitavel e calcularVencimento().' },
-      { level: 3, title: 'Dica 3 — Evite poluir a classe base', text: 'Jamais coloque parcelas ou linhaDigitavel na classe base MetodoPagamento, pois Pix não usa parcelas nem linha digitável.' },
+      {
+        level: 1,
+        title: 'Dica 1 — O que vai no contrato abstrato?',
+        text: 'Todo pagamento possui valor, precisa validarValor() e implementa o contrato polimórfico processar(valor).',
+      },
+      {
+        level: 2,
+        title: 'Dica 2 — Regras específicas por meio',
+        text: 'Pix tem chavePix e gerarQrCode(); Cartão tem parcelas, autorizarOperadora() e estornarParcela(); Boleto tem linhaDigitavel e calcularVencimento().',
+      },
+      {
+        level: 3,
+        title: 'Dica 3 — Evite poluir a classe base',
+        text: 'Jamais coloque parcelas ou linhaDigitavel na classe base MetodoPagamento, pois Pix não usa parcelas nem linha digitável.',
+      },
     ],
     encapsulamento: [
-      { level: 1, title: 'Dica 1 — Dados ultrassensíveis (Privado -)', text: 'cvv, numeroCartao e chavePix nunca devem ser alterados ou lidos diretamente de fora da classe.' },
-      { level: 2, title: 'Dica 2 — Compartilhado só com subclasses (Protegido #)', text: 'taxaBase é usada pelas subclasses (Cartão, Boleto, Pix) para calcular o valor líquido, mas bloqueada para o resto do sistema.' },
-      { level: 3, title: 'Dica 3 — Interface pública do checkout (+)', text: 'processar(valor) e obterResumoSeguro() precisam ser públicos (+) para o CarrinhoDeCompras concluir a compra e gerar o recibo.' },
+      {
+        level: 1,
+        title: 'Dica 1 — Dados ultrassensíveis (Privado -)',
+        text: 'cvv, numeroCartao e chavePix nunca devem ser alterados ou lidos diretamente de fora da classe.',
+      },
+      {
+        level: 2,
+        title: 'Dica 2 — Compartilhado só com subclasses (Protegido #)',
+        text: 'taxaBase é usada pelas subclasses (Cartão, Boleto, Pix) para calcular o valor líquido, mas bloqueada para o resto do sistema.',
+      },
+      {
+        level: 3,
+        title: 'Dica 3 — Interface pública do checkout (+)',
+        text: 'processar(valor) e obterResumoSeguro() precisam ser públicos (+) para o CarrinhoDeCompras concluir a compra e gerar o recibo.',
+      },
     ],
     refatoracao: [
-      { level: 1, title: 'Dica 1 — Polimorfismo no Checkout', text: 'O checkout deve receber qualquer MetodoPagamento e apenas chamar metodo.processar(total), sem if/else testando string.' },
-      { level: 2, title: 'Dica 2 — Composição no Carrinho', text: 'Em vez de Carrinho extends PagamentoCartao, o Carrinho recebe o MetodoPagamento por parâmetro/composição.' },
-      { level: 3, title: 'Dica 3 — Template Method / Validação única', text: 'Centralize a checagem `if (valor <= 0)` uma única vez na classe base MetodoPagamento.' },
+      {
+        level: 1,
+        title: 'Dica 1 — Polimorfismo no Checkout',
+        text: 'O checkout deve receber qualquer MetodoPagamento e apenas chamar metodo.processar(total), sem if/else testando string.',
+      },
+      {
+        level: 2,
+        title: 'Dica 2 — Composição no Carrinho',
+        text: 'Em vez de Carrinho extends PagamentoCartao, o Carrinho recebe o MetodoPagamento por parâmetro/composição.',
+      },
+      {
+        level: 3,
+        title: 'Dica 3 — Template Method / Validação única',
+        text: 'Centralize a checagem `if (valor <= 0)` uma única vez na classe base MetodoPagamento.',
+      },
     ],
   },
 
   stage1Entities: [
-    { id: 'MetodoPagamento', label: 'MetodoPagamento', hint: 'Contrato abstrato comum a todas as formas de pagamento.', expectedRole: 'base' },
-    { id: 'PagamentoPix', label: 'PagamentoPix', hint: 'Pagamento instantâneo via QR Code / chave Pix.', expectedRole: 'subclass' },
-    { id: 'PagamentoCartao', label: 'PagamentoCartao', hint: 'Pagamento via crédito/débito com operadora.', expectedRole: 'subclass' },
-    { id: 'PagamentoBoleto', label: 'PagamentoBoleto', hint: 'Pagamento via boleto bancário com vencimento.', expectedRole: 'subclass' },
-    { id: 'CarrinhoDeCompras', label: 'CarrinhoDeCompras', hint: 'Agrupa os itens do pedido e chama um método de pagamento.', expectedRole: 'external' },
-    { id: 'Cliente', label: 'Cliente', hint: 'Comprador cadastrado na loja TechNova.', expectedRole: 'external' },
+    {
+      id: 'MetodoPagamento',
+      label: 'MetodoPagamento',
+      hint: 'Contrato abstrato comum a todas as formas de pagamento.',
+      expectedRole: 'base',
+    },
+    {
+      id: 'PagamentoPix',
+      label: 'PagamentoPix',
+      hint: 'Pagamento instantâneo via QR Code / chave Pix.',
+      expectedRole: 'subclass',
+    },
+    {
+      id: 'PagamentoCartao',
+      label: 'PagamentoCartao',
+      hint: 'Pagamento via crédito/débito com operadora.',
+      expectedRole: 'subclass',
+    },
+    {
+      id: 'PagamentoBoleto',
+      label: 'PagamentoBoleto',
+      hint: 'Pagamento via boleto bancário com vencimento.',
+      expectedRole: 'subclass',
+    },
+    {
+      id: 'CarrinhoDeCompras',
+      label: 'CarrinhoDeCompras',
+      hint: 'Agrupa os itens do pedido e chama um método de pagamento.',
+      expectedRole: 'external',
+    },
+    {
+      id: 'Cliente',
+      label: 'Cliente',
+      hint: 'Comprador cadastrado na loja TechNova.',
+      expectedRole: 'external',
+    },
   ],
 
   stage2Classes: [
-    { id: 'MetodoPagamento', label: 'MetodoPagamento (Abstrata)', subtitle: 'Contrato base de pagamento' },
+    {
+      id: 'MetodoPagamento',
+      label: 'MetodoPagamento (Abstrata)',
+      subtitle: 'Contrato base de pagamento',
+    },
     { id: 'PagamentoPix', label: 'PagamentoPix', subtitle: 'extends MetodoPagamento' },
     { id: 'PagamentoCartao', label: 'PagamentoCartao', subtitle: 'extends MetodoPagamento' },
     { id: 'PagamentoBoleto', label: 'PagamentoBoleto', subtitle: 'extends MetodoPagamento' },
   ],
 
   stage2Members: [
-    { id: 'valor', signature: 'valor: number', kind: 'atributo', expectedClass: 'MetodoPagamento', reasonCommon: 'Todo pagamento possui um valor monetário. Fica na classe abstrata MetodoPagamento.' },
-    { id: 'processar', signature: 'processar(valor): Recibo', kind: 'metodo', expectedClass: 'MetodoPagamento', reasonCommon: 'processar() é o contrato polimórfico central que todas as subclasses implementam!' },
-    { id: 'validarValor', signature: 'validarValor(): boolean', kind: 'metodo', expectedClass: 'MetodoPagamento', reasonCommon: 'Validar que o valor é positivo vale para todos os meios de pagamento — evita duplicação.' },
-    { id: 'chavePix', signature: 'chavePix: string', kind: 'atributo', expectedClass: 'PagamentoPix', reasonSpecific: 'Apenas PagamentoPix utiliza chavePix (CPF, e-mail ou chave aleatória).' },
-    { id: 'gerarQrCode', signature: 'gerarQrCode(): string', kind: 'metodo', expectedClass: 'PagamentoPix', reasonSpecific: 'Gerar QR Code instantâneo é específico de PagamentoPix.' },
-    { id: 'parcelas', signature: 'parcelas: number', kind: 'atributo', expectedClass: 'PagamentoCartao', reasonSpecific: 'Parcelamento pertence à especialização PagamentoCartao.' },
-    { id: 'autorizarOperadora', signature: 'autorizarOperadora(): boolean', kind: 'metodo', expectedClass: 'PagamentoCartao', reasonSpecific: 'Comunicação de autorização com bandeira/operadora é exclusiva de PagamentoCartao.' },
-    { id: 'estornarParcela', signature: 'estornarParcela(): void', kind: 'metodo', expectedClass: 'PagamentoCartao', reasonSpecific: 'Estorno parcelado na fatura é comportamento específico de PagamentoCartao.' },
-    { id: 'linhaDigitavel', signature: 'linhaDigitavel: string', kind: 'atributo', expectedClass: 'PagamentoBoleto', reasonSpecific: 'A linha digitável (código de barras) existe apenas em PagamentoBoleto.' },
-    { id: 'calcularVencimento', signature: 'calcularVencimento(): Date', kind: 'metodo', expectedClass: 'PagamentoBoleto', reasonSpecific: 'Prazo de compensação/vencimento de boleto é específico de PagamentoBoleto.' },
+    {
+      id: 'valor',
+      signature: 'valor: number',
+      kind: 'atributo',
+      expectedClass: 'MetodoPagamento',
+      reasonCommon:
+        'Todo pagamento possui um valor monetário. Fica na classe abstrata MetodoPagamento.',
+    },
+    {
+      id: 'processar',
+      signature: 'processar(valor): Recibo',
+      kind: 'metodo',
+      expectedClass: 'MetodoPagamento',
+      reasonCommon:
+        'processar() é o contrato polimórfico central que todas as subclasses implementam!',
+    },
+    {
+      id: 'validarValor',
+      signature: 'validarValor(): boolean',
+      kind: 'metodo',
+      expectedClass: 'MetodoPagamento',
+      reasonCommon:
+        'Validar que o valor é positivo vale para todos os meios de pagamento — evita duplicação.',
+    },
+    {
+      id: 'chavePix',
+      signature: 'chavePix: string',
+      kind: 'atributo',
+      expectedClass: 'PagamentoPix',
+      reasonSpecific: 'Apenas PagamentoPix utiliza chavePix (CPF, e-mail ou chave aleatória).',
+    },
+    {
+      id: 'gerarQrCode',
+      signature: 'gerarQrCode(): string',
+      kind: 'metodo',
+      expectedClass: 'PagamentoPix',
+      reasonSpecific: 'Gerar QR Code instantâneo é específico de PagamentoPix.',
+    },
+    {
+      id: 'parcelas',
+      signature: 'parcelas: number',
+      kind: 'atributo',
+      expectedClass: 'PagamentoCartao',
+      reasonSpecific: 'Parcelamento pertence à especialização PagamentoCartao.',
+    },
+    {
+      id: 'autorizarOperadora',
+      signature: 'autorizarOperadora(): boolean',
+      kind: 'metodo',
+      expectedClass: 'PagamentoCartao',
+      reasonSpecific:
+        'Comunicação de autorização com bandeira/operadora é exclusiva de PagamentoCartao.',
+    },
+    {
+      id: 'estornarParcela',
+      signature: 'estornarParcela(): void',
+      kind: 'metodo',
+      expectedClass: 'PagamentoCartao',
+      reasonSpecific: 'Estorno parcelado na fatura é comportamento específico de PagamentoCartao.',
+    },
+    {
+      id: 'linhaDigitavel',
+      signature: 'linhaDigitavel: string',
+      kind: 'atributo',
+      expectedClass: 'PagamentoBoleto',
+      reasonSpecific: 'A linha digitável (código de barras) existe apenas em PagamentoBoleto.',
+    },
+    {
+      id: 'calcularVencimento',
+      signature: 'calcularVencimento(): Date',
+      kind: 'metodo',
+      expectedClass: 'PagamentoBoleto',
+      reasonSpecific: 'Prazo de compensação/vencimento de boleto é específico de PagamentoBoleto.',
+    },
   ],
 
   stage3Members: [
-    { id: 'cvv', owner: 'PagamentoCartao', member: 'cvv: string', context: 'Código de segurança de 3 dígitos do cartão (norma PCI-DSS).', expectedVisibility: 'private', bugScenario: 'Script de analytics tenta ler `pagamento.cvv` para enviar em log.', explanation: 'Deve ser PRIVADO (-): dados de segurança do cartão nunca podem ser acessados externamente.' },
-    { id: 'numeroCartao', owner: 'PagamentoCartao', member: 'numeroCartao: string', context: 'Número completo de 16 dígitos do cartão do cliente.', expectedVisibility: 'private', bugScenario: 'Tela de comprovante tenta ler `pagamento.numeroCartao` sem mascaramento.', explanation: 'Deve ser PRIVADO (-): apenas os últimos 4 dígitos devem ser expostos via método seguro.' },
-    { id: 'taxaBase', owner: 'MetodoPagamento', member: 'taxaBase: number', context: 'Percentual base de tarifa usado pelas subclasses ao calcular o líquido.', expectedVisibility: 'protected', bugScenario: 'Subclasses precisam consultar `this.taxaBase`, mas scripts externos não podem zerá-la.', explanation: 'Deve ser PROTEGIDO (#): visível para a hierarquia de MetodoPagamento, invisível ao código externo.' },
-    { id: 'processar_vis', owner: 'MetodoPagamento', member: 'processar(valor): Recibo', context: 'Método principal chamado pelo CarrinhoDeCompras no checkout.', expectedVisibility: 'public', bugScenario: 'Carrinho chama `metodoPagamento.processar(total)` ao finalizar pedido.', explanation: 'Deve ser PÚBLICO (+): é o ponto de entrada polimórfico do checkout.' },
-    { id: 'chavePix_vis', owner: 'PagamentoPix', member: 'chavePix: string', context: 'Chave de destino financeiro da loja TechNova.', expectedVisibility: 'private', bugScenario: 'Bug externo tenta trocar `pix.chavePix = "conta-fraudulenta"` em runtime.', explanation: 'Deve ser PRIVADO (-): evita adulteração do destino da transferência Pix.' },
-    { id: 'obterResumoSeguro', owner: 'MetodoPagamento', member: 'obterResumoSeguro(): string', context: 'Retorna resumo mascarado ("Cartão •••• 4321") para a nota do cliente.', expectedVisibility: 'public', bugScenario: 'Tela de confirmação chama `pagamento.obterResumoSeguro()` para exibir o recibo.', explanation: 'Deve ser PÚBLICO (+): entrega informação segura para a interface sem expor atributos privados.' },
+    {
+      id: 'cvv',
+      owner: 'PagamentoCartao',
+      member: 'cvv: string',
+      context: 'Código de segurança de 3 dígitos do cartão (norma PCI-DSS).',
+      expectedVisibility: 'private',
+      bugScenario: 'Script de analytics tenta ler `pagamento.cvv` para enviar em log.',
+      explanation:
+        'Deve ser PRIVADO (-): dados de segurança do cartão nunca podem ser acessados externamente.',
+    },
+    {
+      id: 'numeroCartao',
+      owner: 'PagamentoCartao',
+      member: 'numeroCartao: string',
+      context: 'Número completo de 16 dígitos do cartão do cliente.',
+      expectedVisibility: 'private',
+      bugScenario: 'Tela de comprovante tenta ler `pagamento.numeroCartao` sem mascaramento.',
+      explanation:
+        'Deve ser PRIVADO (-): apenas os últimos 4 dígitos devem ser expostos via método seguro.',
+    },
+    {
+      id: 'taxaBase',
+      owner: 'MetodoPagamento',
+      member: 'taxaBase: number',
+      context: 'Percentual base de tarifa usado pelas subclasses ao calcular o líquido.',
+      expectedVisibility: 'protected',
+      bugScenario:
+        'Subclasses precisam consultar `this.taxaBase`, mas scripts externos não podem zerá-la.',
+      explanation:
+        'Deve ser PROTEGIDO (#): visível para a hierarquia de MetodoPagamento, invisível ao código externo.',
+    },
+    {
+      id: 'processar_vis',
+      owner: 'MetodoPagamento',
+      member: 'processar(valor): Recibo',
+      context: 'Método principal chamado pelo CarrinhoDeCompras no checkout.',
+      expectedVisibility: 'public',
+      bugScenario: 'Carrinho chama `metodoPagamento.processar(total)` ao finalizar pedido.',
+      explanation: 'Deve ser PÚBLICO (+): é o ponto de entrada polimórfico do checkout.',
+    },
+    {
+      id: 'chavePix_vis',
+      owner: 'PagamentoPix',
+      member: 'chavePix: string',
+      context: 'Chave de destino financeiro da loja TechNova.',
+      expectedVisibility: 'private',
+      bugScenario: 'Bug externo tenta trocar `pix.chavePix = "conta-fraudulenta"` em runtime.',
+      explanation: 'Deve ser PRIVADO (-): evita adulteração do destino da transferência Pix.',
+    },
+    {
+      id: 'obterResumoSeguro',
+      owner: 'MetodoPagamento',
+      member: 'obterResumoSeguro(): string',
+      context: 'Retorna resumo mascarado ("Cartão •••• 4321") para a nota do cliente.',
+      expectedVisibility: 'public',
+      bugScenario:
+        'Tela de confirmação chama `pagamento.obterResumoSeguro()` para exibir o recibo.',
+      explanation:
+        'Deve ser PÚBLICO (+): entrega informação segura para a interface sem expor atributos privados.',
+    },
   ],
 
   stage4LegacyCode: `// CHECKOUT LEGADO ACOPLADO (TECHNOVA E-COMMERCE)
@@ -429,21 +894,71 @@ class CarrinhoDeCompras extends PagamentoCartao { // HERANÇA INDEVIDA!
     {
       id: 'polimorfismo_checkout',
       title: 'Decisão 1 — Desacoplar o checkout de tipos concretos',
-      prompt: 'Como eliminar o `if (tipo === "pix") / else if (tipo === "cartao")` ao finalizar a compra?',
+      prompt:
+        'Como eliminar o `if (tipo === "pix") / else if (tipo === "cartao")` ao finalizar a compra?',
       options: [
-        { id: 'switch_pag', label: 'Substituir por switch(tipo) mantendo todos os meios dentro do CarrinhoDeCompras.', correct: false, errorCategory: 'refatoracao_duplicacao', feedback: 'O Carrinho continuaria dependendo de cada meio concreto. A cada novo pagamento (ex.: Carteira Digital), o Carrinho teria que ser reescrito.', previewSnippet: `  // Ainda acoplado no Carrinho:\n  switch (tipo) { case "pix": ... }` },
-        { id: 'polimorfismo_pag_ok', label: 'Receber qualquer instância de `MetodoPagamento` e chamar `metodoPagamento.processar(this.total)` via Polimorfismo.', correct: true, feedback: 'Perfeito! Agora o checkout depende apenas da abstração `MetodoPagamento`, aceitando Pix, Cartão, Boleto ou futuros meios sem alterações.', previewSnippet: `finalizarCompra(metodoPagamento) {\n  return metodoPagamento.processar(this.calcularTotal());\n}` },
-        { id: 'tres_carrinhos', label: 'Criar CarrinhoPix, CarrinhoCartao e CarrinhoBoleto duplicando a lógica de itens.', correct: false, errorCategory: 'refatoracao_duplicacao', feedback: 'Criar uma subclasse de carrinho para cada forma de pagamento causa explosão de classes e código duplicado!', previewSnippet: `  // Explosão de classes: CarrinhoPix, CarrinhoCartao...` },
+        {
+          id: 'switch_pag',
+          label: 'Substituir por switch(tipo) mantendo todos os meios dentro do CarrinhoDeCompras.',
+          correct: false,
+          errorCategory: 'refatoracao_duplicacao',
+          feedback:
+            'O Carrinho continuaria dependendo de cada meio concreto. A cada novo pagamento (ex.: Carteira Digital), o Carrinho teria que ser reescrito.',
+          previewSnippet: `  // Ainda acoplado no Carrinho:\n  switch (tipo) { case "pix": ... }`,
+        },
+        {
+          id: 'polimorfismo_pag_ok',
+          label:
+            'Receber qualquer instância de `MetodoPagamento` e chamar `metodoPagamento.processar(this.total)` via Polimorfismo.',
+          correct: true,
+          feedback:
+            'Perfeito! Agora o checkout depende apenas da abstração `MetodoPagamento`, aceitando Pix, Cartão, Boleto ou futuros meios sem alterações.',
+          previewSnippet: `finalizarCompra(metodoPagamento) {\n  return metodoPagamento.processar(this.calcularTotal());\n}`,
+        },
+        {
+          id: 'tres_carrinhos',
+          label: 'Criar CarrinhoPix, CarrinhoCartao e CarrinhoBoleto duplicando a lógica de itens.',
+          correct: false,
+          errorCategory: 'refatoracao_duplicacao',
+          feedback:
+            'Criar uma subclasse de carrinho para cada forma de pagamento causa explosão de classes e código duplicado!',
+          previewSnippet: `  // Explosão de classes: CarrinhoPix, CarrinhoCartao...`,
+        },
       ],
     },
     {
       id: 'composicao_carrinho',
       title: 'Decisão 2 — Corrigir `class CarrinhoDeCompras extends PagamentoCartao`',
-      prompt: 'Por que `CarrinhoDeCompras extends PagamentoCartao` é um erro grave e como corrigi-lo?',
+      prompt:
+        'Por que `CarrinhoDeCompras extends PagamentoCartao` é um erro grave e como corrigi-lo?',
       options: [
-        { id: 'herdar_metodo', label: 'Trocar para `class CarrinhoDeCompras extends MetodoPagamento`.', correct: false, errorCategory: 'heranca_especializacao', feedback: 'Um CarrinhoDeCompras NÃO é um MetodoPagamento! Herança aqui quebra a relação "É-UM". Use Composição!', previewSnippet: `  // Ainda viola "É-UM": Carrinho não é um pagamento!` },
-        { id: 'composicao_ok', label: 'Remover a herança e usar Composição: `CarrinhoDeCompras` possui/recebe um `MetodoPagamento` como colaborador.', correct: true, feedback: 'Excelente! "Prefira Composição à Herança": CarrinhoDeCompras gerencia itens e delega a cobrança ao MetodoPagamento recebido.', previewSnippet: `class CarrinhoDeCompras {\n  #itens = [];\n  pagarCom(metodoPagamento) {\n    return metodoPagamento.processar(this.calcularTotal());\n  }\n}` },
-        { id: 'variaveis_globais', label: 'Transformar todos os dados do carrinho e do cartão em variáveis globais.', correct: false, errorCategory: 'encapsulamento_visibilidade', feedback: 'Variáveis globais destroem o encapsulamento e causam colisões entre compras simultâneas!', previewSnippet: `  // Estado global inseguro...` },
+        {
+          id: 'herdar_metodo',
+          label: 'Trocar para `class CarrinhoDeCompras extends MetodoPagamento`.',
+          correct: false,
+          errorCategory: 'heranca_especializacao',
+          feedback:
+            'Um CarrinhoDeCompras NÃO é um MetodoPagamento! Herança aqui quebra a relação "É-UM". Use Composição!',
+          previewSnippet: `  // Ainda viola "É-UM": Carrinho não é um pagamento!`,
+        },
+        {
+          id: 'composicao_ok',
+          label:
+            'Remover a herança e usar Composição: `CarrinhoDeCompras` possui/recebe um `MetodoPagamento` como colaborador.',
+          correct: true,
+          feedback:
+            'Excelente! "Prefira Composição à Herança": CarrinhoDeCompras gerencia itens e delega a cobrança ao MetodoPagamento recebido.',
+          previewSnippet: `class CarrinhoDeCompras {\n  #itens = [];\n  pagarCom(metodoPagamento) {\n    return metodoPagamento.processar(this.calcularTotal());\n  }\n}`,
+        },
+        {
+          id: 'variaveis_globais',
+          label: 'Transformar todos os dados do carrinho e do cartão em variáveis globais.',
+          correct: false,
+          errorCategory: 'encapsulamento_visibilidade',
+          feedback:
+            'Variáveis globais destroem o encapsulamento e causam colisões entre compras simultâneas!',
+          previewSnippet: `  // Estado global inseguro...`,
+        },
       ],
     },
     {
@@ -451,9 +966,33 @@ class CarrinhoDeCompras extends PagamentoCartao { // HERANÇA INDEVIDA!
       title: 'Decisão 3 — Eliminar validação `if (valor <= 0)` repetida',
       prompt: 'Onde deve ficar a validação de valor positivo para todos os pagamentos?',
       options: [
-        { id: 'base_template_ok', label: 'Centralizar `validarValor()` na classe abstrata `MetodoPagamento` antes de delegar à subclasse.', correct: true, feedback: 'Muito bem! Regra única na superclasse abstrata garante consistência para Pix, Cartão, Boleto e qualquer futuro meio de pagamento.', previewSnippet: `class MetodoPagamento {\n  validarValor(valor) {\n    if (valor <= 0) throw new Error("Valor inválido");\n  }\n}` },
-        { id: 'copiar_nos_tres', label: 'Repetir `if (valor <= 0)` manualmente em Pix, Cartão e Boleto.', correct: false, errorCategory: 'refatoracao_duplicacao', feedback: 'Repetir a mesma regra nas três subclasses viola DRY e abre brecha para esquecimentos em futuras subclasses.', previewSnippet: `  // Validação duplicada em cada subclasse...` },
-        { id: 'confiar_frontend', label: 'Remover a validação do objeto e confiar que ninguém passará valor negativo.', correct: false, errorCategory: 'encapsulamento_visibilidade', feedback: 'Nunca confie cegamente em entradas externas — objetos bem encapsulados garantem suas próprias invariantes!', previewSnippet: `  // Sem proteção contra valores negativos!` },
+        {
+          id: 'base_template_ok',
+          label:
+            'Centralizar `validarValor()` na classe abstrata `MetodoPagamento` antes de delegar à subclasse.',
+          correct: true,
+          feedback:
+            'Muito bem! Regra única na superclasse abstrata garante consistência para Pix, Cartão, Boleto e qualquer futuro meio de pagamento.',
+          previewSnippet: `class MetodoPagamento {\n  validarValor(valor) {\n    if (valor <= 0) throw new Error("Valor inválido");\n  }\n}`,
+        },
+        {
+          id: 'copiar_nos_tres',
+          label: 'Repetir `if (valor <= 0)` manualmente em Pix, Cartão e Boleto.',
+          correct: false,
+          errorCategory: 'refatoracao_duplicacao',
+          feedback:
+            'Repetir a mesma regra nas três subclasses viola DRY e abre brecha para esquecimentos em futuras subclasses.',
+          previewSnippet: `  // Validação duplicada em cada subclasse...`,
+        },
+        {
+          id: 'confiar_frontend',
+          label: 'Remover a validação do objeto e confiar que ninguém passará valor negativo.',
+          correct: false,
+          errorCategory: 'encapsulamento_visibilidade',
+          feedback:
+            'Nunca confie cegamente em entradas externas — objetos bem encapsulados garantem suas próprias invariantes!',
+          previewSnippet: `  // Sem proteção contra valores negativos!`,
+        },
       ],
     },
   ],
@@ -479,10 +1018,22 @@ export const PHASE_3_DATA = {
     'Encapsulamento Clínico & LGPD',
   ],
   cheatsheet: [
-    { term: 'SRP (Responsabilidade Única)', desc: 'Cada classe tem um único motivo para mudar (Agenda, Notificador e Repositório separados).' },
-    { term: 'OCP (Aberto/Fechado)', desc: 'Novos profissionais (ex.: Nutricionista) são adicionados sem editar o AgendaService.' },
-    { term: 'DIP (Inversão de Dependência)', desc: 'AgendaService depende da abstração Notificador, não de um provedor fixo de SMTP.' },
-    { term: 'Sigilo & LGPD', desc: 'Diagnósticos, dados sensíveis e tokens de assinatura ficam estritamente privados (-).' },
+    {
+      term: 'SRP (Responsabilidade Única)',
+      desc: 'Cada classe tem um único motivo para mudar (Agenda, Notificador e Repositório separados).',
+    },
+    {
+      term: 'OCP (Aberto/Fechado)',
+      desc: 'Novos profissionais (ex.: Nutricionista) são adicionados sem editar o AgendaService.',
+    },
+    {
+      term: 'DIP (Inversão de Dependência)',
+      desc: 'AgendaService depende da abstração Notificador, não de um provedor fixo de SMTP.',
+    },
+    {
+      term: 'Sigilo & LGPD',
+      desc: 'Diagnósticos, dados sensíveis e tokens de assinatura ficam estritamente privados (-).',
+    },
   ],
   umlConfig: {
     baseName: 'ProfissionalSaude',
@@ -524,14 +1075,16 @@ export const PHASE_3_DATA = {
       role: 'Mentor',
       avatar: '👨‍💻',
       text: 'Chegamos ao nosso projeto final de graduação de Trainee! A Clínica Médica Vida+ tem um sistema crítico parado por causa de uma famosa armadilha de arquitetura: uma "God Class" de 2.000 linhas.',
-      highlight: 'Desafio final: aplicar Coesão, Baixo Acoplamento e Princípios SOLID (SRP, OCP, DIP).',
+      highlight:
+        'Desafio final: aplicar Coesão, Baixo Acoplamento e Princípios SOLID (SRP, OCP, DIP).',
     },
     {
       speaker: 'Dra. Beatriz (Diretora Clínica — Vida+)',
       role: 'Cliente',
       avatar: '🩺',
       text: 'Quando o TI muda o servidor de e-mail, o agendamento de consultas cai! Quando contratamos fisioterapeutas, precisamos mexer na mesma classe gigante — e uma auditoria LGPD apontou prontuários médicos acessíveis publicamente!',
-      highlight: 'Sintomas clássicos: violação de SRP, alto acoplamento (sem DIP), falta de OCP e quebra de encapsulamento.',
+      highlight:
+        'Sintomas clássicos: violação de SRP, alto acoplamento (sem DIP), falta de OCP e quebra de encapsulamento.',
     },
     {
       speaker: 'Carlos (Tech Lead — ByteCraft)',
@@ -544,67 +1097,274 @@ export const PHASE_3_DATA = {
 
   hintsByStage: {
     reuniao_chefe: [
-      { level: 1, title: 'Dica 1 — O que é uma God Class?', text: 'Uma God Class concentra responsabilidades demais (negócio, e-mail, banco de dados) numa única classe difícil de manter.' },
-      { level: 2, title: 'Dica 2 — Meta da Fase 3', text: 'Conclua a reunião com Dra. Beatriz e siga ao Terminal para aplicar SRP, OCP, DIP e encapsulamento LGPD.' },
+      {
+        level: 1,
+        title: 'Dica 1 — O que é uma God Class?',
+        text: 'Uma God Class concentra responsabilidades demais (negócio, e-mail, banco de dados) numa única classe difícil de manter.',
+      },
+      {
+        level: 2,
+        title: 'Dica 2 — Meta da Fase 3',
+        text: 'Conclua a reunião com Dra. Beatriz e siga ao Terminal para aplicar SRP, OCP, DIP e encapsulamento LGPD.',
+      },
     ],
     heranca_classes: [
-      { level: 1, title: 'Dica 1 — Separação por Responsabilidade (SRP)', text: 'Apenas pessoas que exercem atendimento clínico herdam de ProfissionalSaude. Serviços técnicos ficam separados!' },
-      { level: 2, title: 'Dica 2 — Serviços de infraestrutura', text: 'NotificadorEmail e AgendaRepository são colaboradores independentes usados por composição/injeção, NÃO subclasses de ProfissionalSaude.' },
-      { level: 3, title: 'Dica 3 — Estrutura esperada', text: 'ProfissionalSaude = Classe Base; Medico, Enfermeiro e Fisioterapeuta = Subclasses; NotificadorEmail e AgendaRepository = Serviços Independentes.' },
+      {
+        level: 1,
+        title: 'Dica 1 — Separação por Responsabilidade (SRP)',
+        text: 'Apenas pessoas que exercem atendimento clínico herdam de ProfissionalSaude. Serviços técnicos ficam separados!',
+      },
+      {
+        level: 2,
+        title: 'Dica 2 — Serviços de infraestrutura',
+        text: 'NotificadorEmail e AgendaRepository são colaboradores independentes usados por composição/injeção, NÃO subclasses de ProfissionalSaude.',
+      },
+      {
+        level: 3,
+        title: 'Dica 3 — Estrutura esperada',
+        text: 'ProfissionalSaude = Classe Base; Medico, Enfermeiro e Fisioterapeuta = Subclasses; NotificadorEmail e AgendaRepository = Serviços Independentes.',
+      },
     ],
     atributos_metodos: [
-      { level: 1, title: 'Dica 1 — Comum a todo profissional de saúde', text: 'Todos têm nomeCompleto, registroConselho e implementam realizarAtendimento(paciente).' },
-      { level: 2, title: 'Dica 2 — Conselhos e atos exclusivos', text: 'CRM, prescreverReceita() e solicitarExame() são de Medico; COREN e realizarTriagem() são de Enfermeiro; CREFITO e definirPlanoReabilitacao() são de Fisioterapeuta.' },
-      { level: 3, title: 'Dica 3 — Alta Coesão', text: 'Nunca misture prescreverReceita() na classe base ou em Enfermeiro — cada classe deve conter apenas o que lhe compete.' },
+      {
+        level: 1,
+        title: 'Dica 1 — Comum a todo profissional de saúde',
+        text: 'Todos têm nomeCompleto, registroConselho e implementam realizarAtendimento(paciente).',
+      },
+      {
+        level: 2,
+        title: 'Dica 2 — Conselhos e atos exclusivos',
+        text: 'CRM, prescreverReceita() e solicitarExame() são de Medico; COREN e realizarTriagem() são de Enfermeiro; CREFITO e definirPlanoReabilitacao() são de Fisioterapeuta.',
+      },
+      {
+        level: 3,
+        title: 'Dica 3 — Alta Coesão',
+        text: 'Nunca misture prescreverReceita() na classe base ou em Enfermeiro — cada classe deve conter apenas o que lhe compete.',
+      },
     ],
     encapsulamento: [
-      { level: 1, title: 'Dica 1 — Sigilo absoluto (Privado -)', text: 'diagnosticoSigiloso, dadosSensiveisLgpd e tokenAssinaturaDigital devem ser estritamente privados (-).' },
-      { level: 2, title: 'Dica 2 — Nível de acesso na hierarquia (Protegido #)', text: 'acessoNivelClinico é usado pelas subclasses (Medico, Enfermeiro, Fisioterapeuta), mas fechado para o exterior.' },
-      { level: 3, title: 'Dica 3 — Operações de fachada (Público +)', text: 'realizarAtendimento(p) e agendarConsulta(p, prof) são a interface pública segura do sistema.' },
+      {
+        level: 1,
+        title: 'Dica 1 — Sigilo absoluto (Privado -)',
+        text: 'diagnosticoSigiloso, dadosSensiveisLgpd e tokenAssinaturaDigital devem ser estritamente privados (-).',
+      },
+      {
+        level: 2,
+        title: 'Dica 2 — Nível de acesso na hierarquia (Protegido #)',
+        text: 'acessoNivelClinico é usado pelas subclasses (Medico, Enfermeiro, Fisioterapeuta), mas fechado para o exterior.',
+      },
+      {
+        level: 3,
+        title: 'Dica 3 — Operações de fachada (Público +)',
+        text: 'realizarAtendimento(p) e agendarConsulta(p, prof) são a interface pública segura do sistema.',
+      },
     ],
     refatoracao: [
-      { level: 1, title: 'Dica 1 — SRP na prática', text: 'Divida SistemaClinica em classes especializadas: AgendaService, Prontuario e Notificador.' },
-      { level: 2, title: 'Dica 2 — DIP (Injeção de Dependência)', text: 'Receba o notificador no construtor do AgendaService para poder trocar Email por SMS/WhatsApp sem alterar o agendador.' },
-      { level: 3, title: 'Dica 3 — OCP com Polimorfismo', text: 'Ao depender da abstração ProfissionalSaude, basta criar `class Nutricionista extends ProfissionalSaude` sem mexer no AgendaService.' },
+      {
+        level: 1,
+        title: 'Dica 1 — SRP na prática',
+        text: 'Divida SistemaClinica em classes especializadas: AgendaService, Prontuario e Notificador.',
+      },
+      {
+        level: 2,
+        title: 'Dica 2 — DIP (Injeção de Dependência)',
+        text: 'Receba o notificador no construtor do AgendaService para poder trocar Email por SMS/WhatsApp sem alterar o agendador.',
+      },
+      {
+        level: 3,
+        title: 'Dica 3 — OCP com Polimorfismo',
+        text: 'Ao depender da abstração ProfissionalSaude, basta criar `class Nutricionista extends ProfissionalSaude` sem mexer no AgendaService.',
+      },
     ],
   },
 
   stage1Entities: [
-    { id: 'ProfissionalSaude', label: 'ProfissionalSaude', hint: 'Conceito base de todos os profissionais que atendem pacientes.', expectedRole: 'base' },
-    { id: 'Medico', label: 'Medico', hint: 'Especialista com CRM responsável por diagnósticos e prescrições.', expectedRole: 'subclass' },
-    { id: 'Enfermeiro', label: 'Enfermeiro', hint: 'Especialista com COREN responsável por triagem e cuidados.', expectedRole: 'subclass' },
-    { id: 'Fisioterapeuta', label: 'Fisioterapeuta', hint: 'Especialista com CREFITO focado em reabilitação.', expectedRole: 'subclass' },
-    { id: 'NotificadorEmail', label: 'NotificadorEmail', hint: 'Serviço técnico que envia confirmações de consulta por e-mail.', expectedRole: 'external' },
-    { id: 'AgendaRepository', label: 'AgendaRepository', hint: 'Camada de persistência responsável por salvar consultas no banco.', expectedRole: 'external' },
+    {
+      id: 'ProfissionalSaude',
+      label: 'ProfissionalSaude',
+      hint: 'Conceito base de todos os profissionais que atendem pacientes.',
+      expectedRole: 'base',
+    },
+    {
+      id: 'Medico',
+      label: 'Medico',
+      hint: 'Especialista com CRM responsável por diagnósticos e prescrições.',
+      expectedRole: 'subclass',
+    },
+    {
+      id: 'Enfermeiro',
+      label: 'Enfermeiro',
+      hint: 'Especialista com COREN responsável por triagem e cuidados.',
+      expectedRole: 'subclass',
+    },
+    {
+      id: 'Fisioterapeuta',
+      label: 'Fisioterapeuta',
+      hint: 'Especialista com CREFITO focado em reabilitação.',
+      expectedRole: 'subclass',
+    },
+    {
+      id: 'NotificadorEmail',
+      label: 'NotificadorEmail',
+      hint: 'Serviço técnico que envia confirmações de consulta por e-mail.',
+      expectedRole: 'external',
+    },
+    {
+      id: 'AgendaRepository',
+      label: 'AgendaRepository',
+      hint: 'Camada de persistência responsável por salvar consultas no banco.',
+      expectedRole: 'external',
+    },
   ],
 
   stage2Classes: [
-    { id: 'ProfissionalSaude', label: 'ProfissionalSaude (Base)', subtitle: 'Contrato clínico comum' },
+    {
+      id: 'ProfissionalSaude',
+      label: 'ProfissionalSaude (Base)',
+      subtitle: 'Contrato clínico comum',
+    },
     { id: 'Medico', label: 'Medico', subtitle: 'extends ProfissionalSaude' },
     { id: 'Enfermeiro', label: 'Enfermeiro', subtitle: 'extends ProfissionalSaude' },
     { id: 'Fisioterapeuta', label: 'Fisioterapeuta', subtitle: 'extends ProfissionalSaude' },
   ],
 
   stage2Members: [
-    { id: 'nomeCompleto', signature: 'nomeCompleto: string', kind: 'atributo', expectedClass: 'ProfissionalSaude', reasonCommon: 'Todo profissional de saúde possui nomeCompleto — centralizado na classe base.' },
-    { id: 'registroConselho', signature: 'registroConselho: string', kind: 'atributo', expectedClass: 'ProfissionalSaude', reasonCommon: 'Todo profissional habilitado possui um registro de conselho de classe (base comum).' },
-    { id: 'realizarAtendimento', signature: 'realizarAtendimento(p): void', kind: 'metodo', expectedClass: 'ProfissionalSaude', reasonCommon: 'Contrato polimórfico central: cada especialidade executa o atendimento à sua maneira!' },
-    { id: 'crm', signature: 'crm: string', kind: 'atributo', expectedClass: 'Medico', reasonSpecific: 'CRM (Conselho Regional de Medicina) é atributo específico de Medico.' },
-    { id: 'prescreverReceita', signature: 'prescreverReceita(): Receita', kind: 'metodo', expectedClass: 'Medico', reasonSpecific: 'Prescrição de receita médica é atribuição exclusiva da subclasse Medico.' },
-    { id: 'solicitarExame', signature: 'solicitarExame(): void', kind: 'metodo', expectedClass: 'Medico', reasonSpecific: 'Solicitação de exames diagnósticos especializa a classe Medico.' },
-    { id: 'coren', signature: 'coren: string', kind: 'atributo', expectedClass: 'Enfermeiro', reasonSpecific: 'COREN (Conselho Regional de Enfermagem) pertence à classe Enfermeiro.' },
-    { id: 'realizarTriagem', signature: 'realizarTriagem(): NivelRisco', kind: 'metodo', expectedClass: 'Enfermeiro', reasonSpecific: 'Classificação de risco / triagem é especialidade de Enfermeiro.' },
-    { id: 'crefito', signature: 'crefito: string', kind: 'atributo', expectedClass: 'Fisioterapeuta', reasonSpecific: 'CREFITO é o registro específico da classe Fisioterapeuta.' },
-    { id: 'definirPlanoReabilitacao', signature: 'definirPlanoReabilitacao(): void', kind: 'metodo', expectedClass: 'Fisioterapeuta', reasonSpecific: 'Elaborar plano de reabilitação motora é comportamento exclusivo de Fisioterapeuta.' },
+    {
+      id: 'nomeCompleto',
+      signature: 'nomeCompleto: string',
+      kind: 'atributo',
+      expectedClass: 'ProfissionalSaude',
+      reasonCommon: 'Todo profissional de saúde possui nomeCompleto — centralizado na classe base.',
+    },
+    {
+      id: 'registroConselho',
+      signature: 'registroConselho: string',
+      kind: 'atributo',
+      expectedClass: 'ProfissionalSaude',
+      reasonCommon:
+        'Todo profissional habilitado possui um registro de conselho de classe (base comum).',
+    },
+    {
+      id: 'realizarAtendimento',
+      signature: 'realizarAtendimento(p): void',
+      kind: 'metodo',
+      expectedClass: 'ProfissionalSaude',
+      reasonCommon:
+        'Contrato polimórfico central: cada especialidade executa o atendimento à sua maneira!',
+    },
+    {
+      id: 'crm',
+      signature: 'crm: string',
+      kind: 'atributo',
+      expectedClass: 'Medico',
+      reasonSpecific: 'CRM (Conselho Regional de Medicina) é atributo específico de Medico.',
+    },
+    {
+      id: 'prescreverReceita',
+      signature: 'prescreverReceita(): Receita',
+      kind: 'metodo',
+      expectedClass: 'Medico',
+      reasonSpecific: 'Prescrição de receita médica é atribuição exclusiva da subclasse Medico.',
+    },
+    {
+      id: 'solicitarExame',
+      signature: 'solicitarExame(): void',
+      kind: 'metodo',
+      expectedClass: 'Medico',
+      reasonSpecific: 'Solicitação de exames diagnósticos especializa a classe Medico.',
+    },
+    {
+      id: 'coren',
+      signature: 'coren: string',
+      kind: 'atributo',
+      expectedClass: 'Enfermeiro',
+      reasonSpecific: 'COREN (Conselho Regional de Enfermagem) pertence à classe Enfermeiro.',
+    },
+    {
+      id: 'realizarTriagem',
+      signature: 'realizarTriagem(): NivelRisco',
+      kind: 'metodo',
+      expectedClass: 'Enfermeiro',
+      reasonSpecific: 'Classificação de risco / triagem é especialidade de Enfermeiro.',
+    },
+    {
+      id: 'crefito',
+      signature: 'crefito: string',
+      kind: 'atributo',
+      expectedClass: 'Fisioterapeuta',
+      reasonSpecific: 'CREFITO é o registro específico da classe Fisioterapeuta.',
+    },
+    {
+      id: 'definirPlanoReabilitacao',
+      signature: 'definirPlanoReabilitacao(): void',
+      kind: 'metodo',
+      expectedClass: 'Fisioterapeuta',
+      reasonSpecific:
+        'Elaborar plano de reabilitação motora é comportamento exclusivo de Fisioterapeuta.',
+    },
   ],
 
   stage3Members: [
-    { id: 'diagnosticoSigiloso', owner: 'Prontuario', member: 'diagnosticoSigiloso: string', context: 'Laudo clínico protegido por sigilo médico.', expectedVisibility: 'private', bugScenario: 'Módulo de marketing tenta ler `prontuario.diagnosticoSigiloso` diretamente.', explanation: 'Deve ser PRIVADO (-): sigilo médico absoluto; acesso apenas via método autenticado com auditoria.' },
-    { id: 'dadosSensiveisLgpd', owner: 'Paciente', member: 'dadosSensiveisLgpd: DadosSaude', context: 'Alergias, tipo sanguíneo e histórico genético (LGPD).', expectedVisibility: 'private', bugScenario: 'Exportador genérico tenta serializar `paciente.dadosSensiveisLgpd` sem consentimento.', explanation: 'Deve ser PRIVADO (-): protege dados sensíveis conforme a LGPD.' },
-    { id: 'acessoNivelClinico', owner: 'ProfissionalSaude', member: 'acessoNivelClinico: number', context: 'Nível interno de permissão clínica usado pelas especialidades derivadas.', expectedVisibility: 'protected', bugScenario: 'Subclasses (Medico/Enfermeiro) verificam `this.acessoNivelClinico`, mas recepção externa não pode alterá-lo.', explanation: 'Deve ser PROTEGIDO (#): acessível apenas à classe ProfissionalSaude e suas subclasses.' },
-    { id: 'realizarAtendimento_vis', owner: 'ProfissionalSaude', member: 'realizarAtendimento(p): void', context: 'Operação polimórfica acionada pelo serviço de atendimento.', expectedVisibility: 'public', bugScenario: 'AgendaService invoca `profissional.realizarAtendimento(paciente)` na hora da consulta.', explanation: 'Deve ser PÚBLICO (+): interface pública essencial para o polimorfismo do sistema.' },
-    { id: 'agendarConsulta', owner: 'AgendaService', member: 'agendarConsulta(p, prof): Consulta', context: 'Fachada pública que valida conflito de horário antes de gravar.', expectedVisibility: 'public', bugScenario: 'Portal do paciente chama `agenda.agendarConsulta(paciente, medico)`.', explanation: 'Deve ser PÚBLICO (+): é o contrato seguro de entrada para novos agendamentos.' },
-    { id: 'tokenAssinaturaDigital', owner: 'Prontuario', member: 'tokenAssinaturaDigital: string', context: 'Chave criptográfica da assinatura digital do profissional.', expectedVisibility: 'private', bugScenario: 'Plugin de terceiros tenta sobrescrever `prontuario.tokenAssinaturaDigital`.', explanation: 'Deve ser PRIVADO (-): impede falsificação de receitas e laudos médicos.' },
+    {
+      id: 'diagnosticoSigiloso',
+      owner: 'Prontuario',
+      member: 'diagnosticoSigiloso: string',
+      context: 'Laudo clínico protegido por sigilo médico.',
+      expectedVisibility: 'private',
+      bugScenario: 'Módulo de marketing tenta ler `prontuario.diagnosticoSigiloso` diretamente.',
+      explanation:
+        'Deve ser PRIVADO (-): sigilo médico absoluto; acesso apenas via método autenticado com auditoria.',
+    },
+    {
+      id: 'dadosSensiveisLgpd',
+      owner: 'Paciente',
+      member: 'dadosSensiveisLgpd: DadosSaude',
+      context: 'Alergias, tipo sanguíneo e histórico genético (LGPD).',
+      expectedVisibility: 'private',
+      bugScenario:
+        'Exportador genérico tenta serializar `paciente.dadosSensiveisLgpd` sem consentimento.',
+      explanation: 'Deve ser PRIVADO (-): protege dados sensíveis conforme a LGPD.',
+    },
+    {
+      id: 'acessoNivelClinico',
+      owner: 'ProfissionalSaude',
+      member: 'acessoNivelClinico: number',
+      context: 'Nível interno de permissão clínica usado pelas especialidades derivadas.',
+      expectedVisibility: 'protected',
+      bugScenario:
+        'Subclasses (Medico/Enfermeiro) verificam `this.acessoNivelClinico`, mas recepção externa não pode alterá-lo.',
+      explanation:
+        'Deve ser PROTEGIDO (#): acessível apenas à classe ProfissionalSaude e suas subclasses.',
+    },
+    {
+      id: 'realizarAtendimento_vis',
+      owner: 'ProfissionalSaude',
+      member: 'realizarAtendimento(p): void',
+      context: 'Operação polimórfica acionada pelo serviço de atendimento.',
+      expectedVisibility: 'public',
+      bugScenario:
+        'AgendaService invoca `profissional.realizarAtendimento(paciente)` na hora da consulta.',
+      explanation:
+        'Deve ser PÚBLICO (+): interface pública essencial para o polimorfismo do sistema.',
+    },
+    {
+      id: 'agendarConsulta',
+      owner: 'AgendaService',
+      member: 'agendarConsulta(p, prof): Consulta',
+      context: 'Fachada pública que valida conflito de horário antes de gravar.',
+      expectedVisibility: 'public',
+      bugScenario: 'Portal do paciente chama `agenda.agendarConsulta(paciente, medico)`.',
+      explanation: 'Deve ser PÚBLICO (+): é o contrato seguro de entrada para novos agendamentos.',
+    },
+    {
+      id: 'tokenAssinaturaDigital',
+      owner: 'Prontuario',
+      member: 'tokenAssinaturaDigital: string',
+      context: 'Chave criptográfica da assinatura digital do profissional.',
+      expectedVisibility: 'private',
+      bugScenario: 'Plugin de terceiros tenta sobrescrever `prontuario.tokenAssinaturaDigital`.',
+      explanation: 'Deve ser PRIVADO (-): impede falsificação de receitas e laudos médicos.',
+    },
   ],
 
   stage4LegacyCode: `// GOD CLASS LEGADA (CLÍNICA MÉDICA VIDA+)
@@ -626,31 +1386,109 @@ class SistemaClinica {
     {
       id: 'solid_srp',
       title: 'Decisão 1 — Aplicar SRP (Princípio da Responsabilidade Única)',
-      prompt: 'Como desmontar a God Class `SistemaClinica` que mistura agendamento, banco de dados e envio de e-mail?',
+      prompt:
+        'Como desmontar a God Class `SistemaClinica` que mistura agendamento, banco de dados e envio de e-mail?',
       options: [
-        { id: 'manter_god', label: 'Manter tudo em SistemaClinica e apenas adicionar comentários dividindo as seções.', correct: false, errorCategory: 'refatoracao_duplicacao', feedback: 'Comentários não reduzem acoplamento! A classe continua tendo múltiplos motivos para mudar, violando o SRP.', previewSnippet: `  // Ainda uma God Class monolítica...` },
-        { id: 'srp_ok', label: 'Separar em classes coesas: `AgendaService` (regras), `AgendaRepository` (persistência) e `Notificador` (mensagens).', correct: true, feedback: 'Excelente! Cada classe passa a ter uma única responsabilidade clara, facilitando testes e manutenção (SRP).', previewSnippet: `class AgendaService {\n  constructor(repository, notificador) {\n    this.repository = repository;\n    this.notificador = notificador;\n  }\n}` },
-        { id: 'heranca_multipla', label: 'Fazer `AgendaService extends AgendaRepository` e também herdar de `SmtpEmailClient`.', correct: false, errorCategory: 'heranca_especializacao', feedback: 'Agendamento NÃO É um banco de dados nem um servidor SMTP! Use Composição e responsabilidades separadas.', previewSnippet: `  // Herança indevida entre camadas técnicas...` },
+        {
+          id: 'manter_god',
+          label:
+            'Manter tudo em SistemaClinica e apenas adicionar comentários dividindo as seções.',
+          correct: false,
+          errorCategory: 'refatoracao_duplicacao',
+          feedback:
+            'Comentários não reduzem acoplamento! A classe continua tendo múltiplos motivos para mudar, violando o SRP.',
+          previewSnippet: `  // Ainda uma God Class monolítica...`,
+        },
+        {
+          id: 'srp_ok',
+          label:
+            'Separar em classes coesas: `AgendaService` (regras), `AgendaRepository` (persistência) e `Notificador` (mensagens).',
+          correct: true,
+          feedback:
+            'Excelente! Cada classe passa a ter uma única responsabilidade clara, facilitando testes e manutenção (SRP).',
+          previewSnippet: `class AgendaService {\n  constructor(repository, notificador) {\n    this.repository = repository;\n    this.notificador = notificador;\n  }\n}`,
+        },
+        {
+          id: 'heranca_multipla',
+          label:
+            'Fazer `AgendaService extends AgendaRepository` e também herdar de `SmtpEmailClient`.',
+          correct: false,
+          errorCategory: 'heranca_especializacao',
+          feedback:
+            'Agendamento NÃO É um banco de dados nem um servidor SMTP! Use Composição e responsabilidades separadas.',
+          previewSnippet: `  // Herança indevida entre camadas técnicas...`,
+        },
       ],
     },
     {
       id: 'solid_dip',
       title: 'Decisão 2 — Aplicar DIP (Inversão de Dependência) na notificação',
-      prompt: 'A Clínica quer alternar entre E-mail, SMS e WhatsApp sem quebrar o agendamento. Como resolver `new SmtpEmailClient()` fixo?',
+      prompt:
+        'A Clínica quer alternar entre E-mail, SMS e WhatsApp sem quebrar o agendamento. Como resolver `new SmtpEmailClient()` fixo?',
       options: [
-        { id: 'dip_ok', label: 'Injetar a abstração `notificador` no construtor de `AgendaService` e chamar `this.notificador.enviar(...)`.', correct: true, feedback: 'Perfeito! Com Inversão de Dependência (DIP), `AgendaService` não conhece detalhes de SMTP, SMS ou WhatsApp — apenas o contrato `enviar()`.', previewSnippet: `  agendar(paciente, profissional) {\n    this.repository.salvar({ paciente, profissional });\n    this.notificador.enviar(paciente, "Consulta confirmada");\n  }` },
-        { id: 'if_canal', label: 'Instanciar `new SmtpEmailClient()`, `new SmsClient()` e `new WhatsAppClient()` dentro de um if/else no agendamento.', correct: false, errorCategory: 'refatoracao_duplicacao', feedback: 'Isso mantém alto acoplamento com todos os provedores concretos dentro da regra de negócio (viola DIP e OCP)!', previewSnippet: `  // Alto acoplamento com 3 clientes concretos...` },
-        { id: 'remover_notif', label: 'Remover todas as notificações do sistema para evitar erros.', correct: false, errorCategory: 'outro', feedback: 'Refatoração preserva as funcionalidades de negócio melhorando o design — não remove requisitos do cliente!', previewSnippet: `  // Requisito do cliente removido...` },
+        {
+          id: 'dip_ok',
+          label:
+            'Injetar a abstração `notificador` no construtor de `AgendaService` e chamar `this.notificador.enviar(...)`.',
+          correct: true,
+          feedback:
+            'Perfeito! Com Inversão de Dependência (DIP), `AgendaService` não conhece detalhes de SMTP, SMS ou WhatsApp — apenas o contrato `enviar()`.',
+          previewSnippet: `  agendar(paciente, profissional) {\n    this.repository.salvar({ paciente, profissional });\n    this.notificador.enviar(paciente, "Consulta confirmada");\n  }`,
+        },
+        {
+          id: 'if_canal',
+          label:
+            'Instanciar `new SmtpEmailClient()`, `new SmsClient()` e `new WhatsAppClient()` dentro de um if/else no agendamento.',
+          correct: false,
+          errorCategory: 'refatoracao_duplicacao',
+          feedback:
+            'Isso mantém alto acoplamento com todos os provedores concretos dentro da regra de negócio (viola DIP e OCP)!',
+          previewSnippet: `  // Alto acoplamento com 3 clientes concretos...`,
+        },
+        {
+          id: 'remover_notif',
+          label: 'Remover todas as notificações do sistema para evitar erros.',
+          correct: false,
+          errorCategory: 'outro',
+          feedback:
+            'Refatoração preserva as funcionalidades de negócio melhorando o design — não remove requisitos do cliente!',
+          previewSnippet: `  // Requisito do cliente removido...`,
+        },
       ],
     },
     {
       id: 'solid_ocp',
       title: 'Decisão 3 — Aplicar OCP (Aberto/Fechado) para novas especialidades',
-      prompt: 'No mês que vem a Clínica contratará Nutricionistas. Como permitir isso sem editar o método de atendimento?',
+      prompt:
+        'No mês que vem a Clínica contratará Nutricionistas. Como permitir isso sem editar o método de atendimento?',
       options: [
-        { id: 'ocp_ok', label: 'Receber `profissional: ProfissionalSaude` e chamar `profissional.realizarAtendimento(paciente)` polimorficamente.', correct: true, feedback: 'Brilhante! O sistema fica aberto para extensão (`class Nutricionista extends ProfissionalSaude`) e fechado para modificação (OCP)!', previewSnippet: `  conduzirAtendimento(paciente, profissional) {\n    profissional.realizarAtendimento(paciente);\n  }\n  // Nova especialidade sem alterar AgendaService:\n  // class Nutricionista extends ProfissionalSaude { ... }` },
-        { id: 'editar_else_if', label: 'Adicionar mais um `else if (tipoProf === "nutricionista")` sempre que contratar alguém.', correct: false, errorCategory: 'refatoracao_duplicacao', feedback: 'Editar o código existente a cada nova especialidade viola diretamente o Princípio Aberto/Fechado (OCP).', previewSnippet: `  else if (tipoProf === "nutricionista") { ... }` },
-        { id: 'duplicar_clinica', label: 'Criar uma classe `SistemaClinicaNutricao` copiando todo o código antigo.', correct: false, errorCategory: 'refatoracao_duplicacao', feedback: 'Duplicar o sistema inteiro multiplica bugs e custo de manutenção!', previewSnippet: `  // Cópia inteira do sistema legado...` },
+        {
+          id: 'ocp_ok',
+          label:
+            'Receber `profissional: ProfissionalSaude` e chamar `profissional.realizarAtendimento(paciente)` polimorficamente.',
+          correct: true,
+          feedback:
+            'Brilhante! O sistema fica aberto para extensão (`class Nutricionista extends ProfissionalSaude`) e fechado para modificação (OCP)!',
+          previewSnippet: `  conduzirAtendimento(paciente, profissional) {\n    profissional.realizarAtendimento(paciente);\n  }\n  // Nova especialidade sem alterar AgendaService:\n  // class Nutricionista extends ProfissionalSaude { ... }`,
+        },
+        {
+          id: 'editar_else_if',
+          label:
+            'Adicionar mais um `else if (tipoProf === "nutricionista")` sempre que contratar alguém.',
+          correct: false,
+          errorCategory: 'refatoracao_duplicacao',
+          feedback:
+            'Editar o código existente a cada nova especialidade viola diretamente o Princípio Aberto/Fechado (OCP).',
+          previewSnippet: `  else if (tipoProf === "nutricionista") { ... }`,
+        },
+        {
+          id: 'duplicar_clinica',
+          label: 'Criar uma classe `SistemaClinicaNutricao` copiando todo o código antigo.',
+          correct: false,
+          errorCategory: 'refatoracao_duplicacao',
+          feedback: 'Duplicar o sistema inteiro multiplica bugs e custo de manutenção!',
+          previewSnippet: `  // Cópia inteira do sistema legado...`,
+        },
       ],
     },
   ],
@@ -771,7 +1609,13 @@ export class OopEngine {
   }
 
   getProgressRatio() {
-    const keys = ['reuniao_chefe', 'heranca_classes', 'atributos_metodos', 'encapsulamento', 'refatoracao'];
+    const keys = [
+      'reuniao_chefe',
+      'heranca_classes',
+      'atributos_metodos',
+      'encapsulamento',
+      'refatoracao',
+    ];
     const done = keys.filter((k) => this.state.completedStages[k]).length;
     return done / keys.length;
   }
@@ -922,7 +1766,7 @@ export class OopEngine {
           text: `Falta classificar "${entity.label}".`,
         });
       } else if (chosen !== entity.expectedRole) {
-        let reason = '';
+        let reason;
         if (entity.expectedRole === 'external') {
           reason = `"${entity.label}" não é um(a) ${baseName} e não deve herdar dele(a).`;
         } else if (entity.expectedRole === 'base') {
@@ -1016,11 +1860,14 @@ export class OopEngine {
     }
 
     if (targetClassId !== member.expectedClass) {
-      const attemptNum = this.telemetry.incrementStageAttempt('atributos_metodos', this.currentPhaseId);
+      const attemptNum = this.telemetry.incrementStageAttempt(
+        'atributos_metodos',
+        this.currentPhaseId
+      );
       this.state.sessionStats.errorsCount += 1;
       this.state.sessionStats.validationsCount += 1;
 
-      let explanation = '';
+      let explanation;
       if (member.expectedClass === baseName) {
         explanation = `Não coloque "${member.signature}" apenas em ${targetClassId}! ${member.reasonCommon}`;
       } else if (targetClassId === baseName) {
@@ -1074,7 +1921,10 @@ export class OopEngine {
     const t0 = performance.now();
     const data = this.getPhaseData();
     this.telemetry.markStageStart('atributos_metodos', this.currentPhaseId);
-    const attemptNum = this.telemetry.incrementStageAttempt('atributos_metodos', this.currentPhaseId);
+    const attemptNum = this.telemetry.incrementStageAttempt(
+      'atributos_metodos',
+      this.currentPhaseId
+    );
     this.state.sessionStats.validationsCount += 1;
 
     const missing = data.stage2Members.filter(
@@ -1326,7 +2176,8 @@ export class OopEngine {
         passed: false,
         validationMs,
         stepResults,
-        summary: 'Alguma decisão ainda mantém duplicação ou alto acoplamento. Analise o feedback pedagógico abaixo.',
+        summary:
+          'Alguma decisão ainda mantém duplicação ou alto acoplamento. Analise o feedback pedagógico abaixo.',
       };
     }
 

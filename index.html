@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
@@ -43,12 +43,26 @@
         </div>
 
         <div class="hud-center-stack">
-          <div class="hud-phase-switcher" id="hud-phase-switcher" role="tablist" aria-label="Selecionar fase do jogo"></div>
-          <nav class="hud-progress" id="hud-progress-pills" aria-label="Progresso das etapas da fase atual"></nav>
+          <div
+            class="hud-phase-switcher"
+            id="hud-phase-switcher"
+            role="tablist"
+            aria-label="Selecionar fase do jogo"
+          ></div>
+          <nav
+            class="hud-progress"
+            id="hud-progress-pills"
+            aria-label="Progresso das etapas da fase atual"
+          ></nav>
         </div>
 
         <div class="hud-controls">
-          <button type="button" class="hud-btn hud-btn-accent" id="btn-open-notebook" title="Abrir Caderno do Trainee (Atalho: C)">
+          <button
+            type="button"
+            class="hud-btn hud-btn-accent"
+            id="btn-open-notebook"
+            title="Abrir Caderno do Trainee (Atalho: C)"
+          >
             📘 Caderno
           </button>
           <button
@@ -84,12 +98,18 @@
 
         <div class="proximity-prompt hidden" id="proximity-prompt" role="status" aria-live="polite">
           <span id="proximity-label">Estação</span>
-          <button type="button" class="btn btn-primary btn-sm" id="proximity-action-btn">[E] Interagir</button>
+          <button type="button" class="btn btn-primary btn-sm" id="proximity-action-btn">
+            [E] Interagir
+          </button>
         </div>
 
         <div class="quick-nav">
-          <button type="button" class="hud-btn hud-btn-sm" id="quick-goto-meeting">Sala de Reunião</button>
-          <button type="button" class="hud-btn hud-btn-sm" id="quick-goto-workstation">Estação POO</button>
+          <button type="button" class="hud-btn hud-btn-sm" id="quick-goto-meeting">
+            Sala de Reunião
+          </button>
+          <button type="button" class="hud-btn hud-btn-sm" id="quick-goto-workstation">
+            Estação POO
+          </button>
         </div>
       </aside>
 
@@ -98,7 +118,12 @@
 
       <!-- Modal de Boas-Vindas -->
       <div id="welcome-modal" class="modal-backdrop hidden" aria-hidden="true">
-        <div class="modal-card welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+        <div
+          class="modal-card welcome-card"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="welcome-title"
+        >
           <header class="modal-header">
             <div>
               <p class="modal-kicker">Jogo Educativo Web 3D • Programação Orientada a Objetos</p>
@@ -107,8 +132,9 @@
           </header>
           <div class="modal-body">
             <p class="welcome-lead">
-              Você acaba de entrar como Trainee na software house <strong>ByteCraft Solutions</strong>.
-              Complete as <strong>3 missões de clientes reais</strong> dominando POO do básico até SOLID:
+              Você acaba de entrar como Trainee na software house
+              <strong>ByteCraft Solutions</strong>. Complete as
+              <strong>3 missões de clientes reais</strong> dominando POO do básico até SOLID:
             </p>
             <div class="welcome-steps">
               <div class="welcome-step">
@@ -122,21 +148,29 @@
                 <span class="welcome-step-num">2</span>
                 <div>
                   <strong>Fase 2 — O Labirinto dos Pagamentos (TechNova)</strong>
-                  <p>Abstração, Contratos, Polimorfismo real, Composição e segurança financeira PCI.</p>
+                  <p>
+                    Abstração, Contratos, Polimorfismo real, Composição e segurança financeira PCI.
+                  </p>
                 </div>
               </div>
               <div class="welcome-step">
                 <span class="welcome-step-num">3</span>
                 <div>
                   <strong>Fase 3 — A Crise na Clínica Vida+</strong>
-                  <p>Desmontando uma God Class com Coesão, LGPD e princípios SOLID (SRP, OCP, DIP).</p>
+                  <p>
+                    Desmontando uma God Class com Coesão, LGPD e princípios SOLID (SRP, OCP, DIP).
+                  </p>
                 </div>
               </div>
             </div>
           </div>
           <footer class="modal-footer">
-            <button type="button" class="btn btn-secondary" id="btn-start-direct-meeting">Ir Direto para a Reunião</button>
-            <button type="button" class="btn btn-primary" id="btn-start-game">Entrar no Escritório 3D</button>
+            <button type="button" class="btn btn-secondary" id="btn-start-direct-meeting">
+              Ir Direto para a Reunião
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-start-game">
+              Entrar no Escritório 3D
+            </button>
           </footer>
         </div>
       </div>

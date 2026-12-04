@@ -116,7 +116,9 @@ class ByteCraftApp {
 
   loadAccessibilityPreference() {
     try {
-      const saved = JSON.parse(localStorage.getItem(APP_CONFIG.telemetry.storageAccessibilityKey) || '{}');
+      const saved = JSON.parse(
+        localStorage.getItem(APP_CONFIG.telemetry.storageAccessibilityKey) || '{}'
+      );
       this.accessibility.highContrast = Boolean(saved.highContrast);
       this.accessibility.largeFont = Boolean(saved.largeFont);
     } catch {
@@ -130,7 +132,10 @@ class ByteCraftApp {
     document.body.classList.toggle('large-font', this.accessibility.largeFont);
 
     if (this.dom.btnToggleContrast) {
-      this.dom.btnToggleContrast.setAttribute('aria-pressed', String(this.accessibility.highContrast));
+      this.dom.btnToggleContrast.setAttribute(
+        'aria-pressed',
+        String(this.accessibility.highContrast)
+      );
       this.dom.btnToggleContrast.classList.toggle('active', this.accessibility.highContrast);
     }
     if (this.dom.btnToggleFont) {
@@ -139,7 +144,10 @@ class ByteCraftApp {
     }
 
     try {
-      localStorage.setItem(APP_CONFIG.telemetry.storageAccessibilityKey, JSON.stringify(this.accessibility));
+      localStorage.setItem(
+        APP_CONFIG.telemetry.storageAccessibilityKey,
+        JSON.stringify(this.accessibility)
+      );
     } catch {
       // Ignora erro de storage
     }
@@ -206,7 +214,9 @@ class ByteCraftApp {
       this.accessibility.largeFont = !this.accessibility.largeFont;
       this.applyAccessibility(true);
       this.showToast(
-        this.accessibility.largeFont ? 'Tamanho de fonte ampliado.' : 'Tamanho de fonte padrão restaurado.',
+        this.accessibility.largeFont
+          ? 'Tamanho de fonte ampliado.'
+          : 'Tamanho de fonte padrão restaurado.',
         'info'
       );
     });
@@ -231,7 +241,10 @@ class ByteCraftApp {
     if (startBtn) {
       startBtn.addEventListener('click', () => {
         this.closeAllModals();
-        this.showToast('Caminhe até a Sala de Reunião (à esquerda) ou clique na mesa para falar com o Chefe!', 'info');
+        this.showToast(
+          'Caminhe até a Sala de Reunião (à esquerda) ou clique na mesa para falar com o Chefe!',
+          'info'
+        );
       });
     }
 
@@ -420,7 +433,9 @@ class ByteCraftApp {
       this.notebookHintStage = stageForHints;
     } else {
       const st = this.engine.getState();
-      this.notebookHintStage = st.meetingCompleted ? st.activeStage || 'heranca_classes' : 'reuniao_chefe';
+      this.notebookHintStage = st.meetingCompleted
+        ? st.activeStage || 'heranca_classes'
+        : 'reuniao_chefe';
     }
     this.openModal('notebook');
   }
@@ -522,7 +537,10 @@ class ByteCraftApp {
 
           <div class="meeting-steps-dots" aria-hidden="true">
             ${data.meetingSteps
-              .map((_, i) => `<span class="dot ${i === st.meetingStepIndex ? 'active' : i < st.meetingStepIndex ? 'done' : ''}"></span>`)
+              .map(
+                (_, i) =>
+                  `<span class="dot ${i === st.meetingStepIndex ? 'active' : i < st.meetingStepIndex ? 'done' : ''}"></span>`
+              )
               .join('')}
           </div>
         </div>
@@ -539,7 +557,9 @@ class ByteCraftApp {
       </div>
     `;
 
-    this.dom.meetingModal.querySelector('#meeting-close').addEventListener('click', () => this.closeAllModals());
+    this.dom.meetingModal
+      .querySelector('#meeting-close')
+      .addEventListener('click', () => this.closeAllModals());
     this.dom.meetingModal.querySelector('#meeting-prev').addEventListener('click', () => {
       this.engine.previousMeetingStep();
       this.renderMeetingModal();
@@ -552,7 +572,10 @@ class ByteCraftApp {
       if (res.completed) {
         this.syncSceneProgress(true);
         this.closeAllModals();
-        this.showToast(`Missão aceita (${data.shortTitle})! Caminhando para a Estação de Trabalho...`, 'success');
+        this.showToast(
+          `Missão aceita (${data.shortTitle})! Caminhando para a Estação de Trabalho...`,
+          'success'
+        );
         this.scene3d.focusStation('workstation');
       } else {
         this.renderMeetingModal();
@@ -615,7 +638,10 @@ class ByteCraftApp {
                 <h4>Conceitos-Chave desta Fase</h4>
                 <div class="cheatsheet-grid">
                   ${data.cheatsheet
-                    .map((c) => `<div><strong>${escapeHtml(c.term)}:</strong> ${escapeHtml(c.desc)}</div>`)
+                    .map(
+                      (c) =>
+                        `<div><strong>${escapeHtml(c.term)}:</strong> ${escapeHtml(c.desc)}</div>`
+                    )
                     .join('')}
                 </div>
               </div>
@@ -637,7 +663,10 @@ class ByteCraftApp {
                   <div class="uml-branch-bar"></div>
                 </div>
                 <div class="uml-subclasses-row">
-                  ${uml.classes.slice(1).map((cls) => this.renderUmlBox(cls, false)).join('')}
+                  ${uml.classes
+                    .slice(1)
+                    .map((cls) => this.renderUmlBox(cls, false))
+                    .join('')}
                 </div>
               </div>
             </div>
@@ -698,7 +727,9 @@ class ByteCraftApp {
       </div>
     `;
 
-    this.dom.notebookModal.querySelector('#notebook-close').addEventListener('click', () => this.closeAllModals());
+    this.dom.notebookModal
+      .querySelector('#notebook-close')
+      .addEventListener('click', () => this.closeAllModals());
     const backBtn = this.dom.notebookModal.querySelector('#notebook-back');
     if (backBtn) {
       backBtn.addEventListener('click', () => {
@@ -770,7 +801,12 @@ class ByteCraftApp {
 
     const data = this.engine.getPhaseData();
     const st = this.engine.getState();
-    const activeStage = ['heranca_classes', 'atributos_metodos', 'encapsulamento', 'refatoracao'].includes(st.activeStage)
+    const activeStage = [
+      'heranca_classes',
+      'atributos_metodos',
+      'encapsulamento',
+      'refatoracao',
+    ].includes(st.activeStage)
       ? st.activeStage
       : 'heranca_classes';
 
@@ -824,7 +860,9 @@ class ByteCraftApp {
       newBody.scrollTop = savedScrollTop;
     }
 
-    this.dom.workstationModal.querySelector('#ws-close').addEventListener('click', () => this.closeAllModals());
+    this.dom.workstationModal
+      .querySelector('#ws-close')
+      .addEventListener('click', () => this.closeAllModals());
     this.dom.workstationModal.querySelector('#ws-open-hints').addEventListener('click', () => {
       this.openNotebook('hints', activeStage);
     });
@@ -877,10 +915,10 @@ class ByteCraftApp {
     const nextAction = this.getStageNextAction(activeStage);
     const hasSuccessBannerWithNext = Boolean(nextAction && fb && fb.type === 'success');
 
-    let statusText = '';
-    let validateBtnId = '';
-    let validateLabel = '';
-    let isDone = false;
+    let statusText;
+    let validateBtnId;
+    let validateLabel;
+    let isDone;
 
     if (activeStage === 'heranca_classes') {
       isDone = Boolean(st.completedStages.heranca_classes);
@@ -1039,7 +1077,12 @@ class ByteCraftApp {
                       ${data.stage2Classes
                         .map(
                           (cls) =>
-                            `<button type="button" class="mini-target-btn" data-quick-member="${m.id}" data-quick-class="${cls.id}" title="${escapeHtml(cls.label)}">${escapeHtml(cls.id.replace(/^Pagamento/, '').replace(/^ProfissionalSaude$/, 'Profiss.').replace(/^MetodoPagamento$/, 'Metodo'))}</button>`
+                            `<button type="button" class="mini-target-btn" data-quick-member="${m.id}" data-quick-class="${cls.id}" title="${escapeHtml(cls.label)}">${escapeHtml(
+                              cls.id
+                                .replace(/^Pagamento/, '')
+                                .replace(/^ProfissionalSaude$/, 'Profiss.')
+                                .replace(/^MetodoPagamento$/, 'Metodo')
+                            )}</button>`
                         )
                         .join('')}
                     </div>
@@ -1196,7 +1239,9 @@ class ByteCraftApp {
       const res = this.engine.validateStage3();
       fbMap.encapsulamento = {
         type: res.passed ? 'success' : 'error',
-        title: res.passed ? 'Encapsulamento Aprovado!' : 'Vulnerabilidades ou Bloqueios Encontrados',
+        title: res.passed
+          ? 'Encapsulamento Aprovado!'
+          : 'Vulnerabilidades ou Bloqueios Encontrados',
         message: res.summary,
         results: res.results,
         validationMs: res.validationMs,
@@ -1279,7 +1324,9 @@ class ByteCraftApp {
       const res = this.engine.validateStage4();
       fbMap.refatoracao = {
         type: res.passed ? 'success' : 'error',
-        title: res.passed ? 'Refatoração Aprovada — Projeto Entregue!' : 'Ajuste as Decisões de Refatoração',
+        title: res.passed
+          ? 'Refatoração Aprovada — Projeto Entregue!'
+          : 'Ajuste as Decisões de Refatoração',
         message: res.summary,
         stepResults: res.stepResults,
         validationMs: res.validationMs,
@@ -1390,8 +1437,12 @@ class ByteCraftApp {
       </div>
     `;
 
-    this.dom.victoryModal.querySelector('#victory-close').addEventListener('click', () => this.closeAllModals());
-    this.dom.victoryModal.querySelector('#victory-explore').addEventListener('click', () => this.closeAllModals());
+    this.dom.victoryModal
+      .querySelector('#victory-close')
+      .addEventListener('click', () => this.closeAllModals());
+    this.dom.victoryModal
+      .querySelector('#victory-explore')
+      .addEventListener('click', () => this.closeAllModals());
     this.dom.victoryModal.querySelector('#victory-review-uml').addEventListener('click', () => {
       this.openNotebook('uml');
     });

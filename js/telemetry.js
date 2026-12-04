@@ -160,7 +160,11 @@ export class TelemetryService {
     window.addEventListener('pagehide', beaconFlush);
   }
 
-  setAccessibilityState({ highContrast, largeFont }, recordEvent = false, currentStage = 'reuniao_chefe') {
+  setAccessibilityState(
+    { highContrast, largeFont },
+    recordEvent = false,
+    currentStage = 'reuniao_chefe'
+  ) {
     const prevHigh = this.accessibility.highContrast;
     const prevLarge = this.accessibility.largeFont;
     this.accessibility = {
@@ -168,7 +172,10 @@ export class TelemetryService {
       largeFont: Boolean(largeFont),
     };
 
-    if (recordEvent && (prevHigh !== this.accessibility.highContrast || prevLarge !== this.accessibility.largeFont)) {
+    if (
+      recordEvent &&
+      (prevHigh !== this.accessibility.highContrast || prevLarge !== this.accessibility.largeFont)
+    ) {
       this.trackEvent({
         etapa: currentStage,
         tipoEvento: 'accessibility_toggled',
@@ -215,7 +222,8 @@ export class TelemetryService {
       etapa: 'reuniao_chefe',
       tipoEvento: 'session_start',
       metadata: {
-        viewport: typeof window !== 'undefined' ? `${window.innerWidth}x${window.innerHeight}` : 'unknown',
+        viewport:
+          typeof window !== 'undefined' ? `${window.innerWidth}x${window.innerHeight}` : 'unknown',
       },
     });
   }
@@ -298,7 +306,10 @@ export class TelemetryService {
 
     current.fase = eventRecord.fase;
     current.lastSeenAt = eventRecord.timestamp;
-    current.totalDurationMs = Math.max(current.totalDurationMs || 0, eventRecord.sessionDurationMs || 0);
+    current.totalDurationMs = Math.max(
+      current.totalDurationMs || 0,
+      eventRecord.sessionDurationMs || 0
+    );
     if (eventRecord.tipoEvento === 'phase_completed') {
       current.completed = true;
       current.completedAt = eventRecord.timestamp;
@@ -337,7 +348,10 @@ export class TelemetryService {
 
     try {
       const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), APP_CONFIG.telemetry.requestTimeoutMs);
+      const timeout = window.setTimeout(
+        () => controller.abort(),
+        APP_CONFIG.telemetry.requestTimeoutMs
+      );
 
       const response = await fetch(`${workerUrl}${APP_CONFIG.endpoints.events}`, {
         method: 'POST',
@@ -369,7 +383,11 @@ export class TelemetryService {
 
   flushWithBeacon() {
     const workerUrl = getWorkerBaseUrl();
-    if (!workerUrl || typeof navigator === 'undefined' || typeof navigator.sendBeacon !== 'function') {
+    if (
+      !workerUrl ||
+      typeof navigator === 'undefined' ||
+      typeof navigator.sendBeacon !== 'function'
+    ) {
       return false;
     }
     const queue = safeReadJson(APP_CONFIG.telemetry.storageQueueKey, []);
@@ -423,7 +441,8 @@ export function computeAnalyticsKpis(sessions, events) {
     durations.length > 0 ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : 0;
 
   const totalHints = events.filter((e) => e.tipoEvento === 'hint_opened').length;
-  const avgHintsPerSession = totalSessions > 0 ? Number((totalHints / totalSessions).toFixed(2)) : 0;
+  const avgHintsPerSession =
+    totalSessions > 0 ? Number((totalHints / totalSessions).toFixed(2)) : 0;
 
   const validationTimes = events
     .map((e) => e.validationMs)
@@ -435,7 +454,9 @@ export function computeAnalyticsKpis(sessions, events) {
 
   const highContrastSessions = sessions.filter((s) => s.usedHighContrast).length;
   const largeFontSessions = sessions.filter((s) => s.usedLargeFont).length;
-  const anyAccessibilitySessions = sessions.filter((s) => s.usedHighContrast || s.usedLargeFont).length;
+  const anyAccessibilitySessions = sessions.filter(
+    (s) => s.usedHighContrast || s.usedLargeFont
+  ).length;
 
   const errorDistribution = {
     heranca_especializacao: 0,
@@ -477,7 +498,9 @@ export function computeAnalyticsKpis(sessions, events) {
     const stageEvents = events.filter((e) => e.etapa === stage.id);
     const completionType = stage.id === 'reuniao_chefe' ? 'meeting_completed' : 'attempt_success';
     const completedSet = new Set(
-      stageEvents.filter((e) => e.tipoEvento === completionType).map((e) => `${e.sessionId}:${e.fase}`)
+      stageEvents
+        .filter((e) => e.tipoEvento === completionType)
+        .map((e) => `${e.sessionId}:${e.fase}`)
     );
     const attempts = stageEvents
       .filter((e) => e.tipoEvento === 'attempt_success' && typeof e.tentativaNum === 'number')
@@ -496,7 +519,9 @@ export function computeAnalyticsKpis(sessions, events) {
       label: stage.label,
       completedSessions: completedSet.size,
       completionRate:
-        totalSessions > 0 ? Number(((Math.min(completedSet.size, totalSessions) / totalSessions) * 100).toFixed(1)) : 0,
+        totalSessions > 0
+          ? Number(((Math.min(completedSet.size, totalSessions) / totalSessions) * 100).toFixed(1))
+          : 0,
       avgAttemptsToSuccess:
         attempts.length > 0
           ? Number((attempts.reduce((a, b) => a + b, 0) / attempts.length).toFixed(2))
@@ -525,7 +550,9 @@ export function computeAnalyticsKpis(sessions, events) {
       largeFontSessions,
       anyAccessibilitySessions,
       usageRate:
-        totalSessions > 0 ? Number(((anyAccessibilitySessions / totalSessions) * 100).toFixed(1)) : 0,
+        totalSessions > 0
+          ? Number(((anyAccessibilitySessions / totalSessions) * 100).toFixed(1))
+          : 0,
     },
     errorDistribution,
     phaseMetrics,

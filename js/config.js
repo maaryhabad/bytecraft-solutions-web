@@ -65,7 +65,12 @@ export const APP_CONFIG = {
 
   stages: [
     { id: 'reuniao_chefe', label: 'Reunião com o Chefe', shortLabel: 'Reunião', order: 0 },
-    { id: 'heranca_classes', label: '1. Modelagem & Hierarquia', shortLabel: 'Modelagem', order: 1 },
+    {
+      id: 'heranca_classes',
+      label: '1. Modelagem & Hierarquia',
+      shortLabel: 'Modelagem',
+      order: 1,
+    },
     { id: 'atributos_metodos', label: '2. Atributos e Métodos', shortLabel: 'Atributos', order: 2 },
     { id: 'encapsulamento', label: '3. Encapsulamento', shortLabel: 'Encapsulamento', order: 3 },
     { id: 'refatoracao', label: '4. Refatoração POO', shortLabel: 'Refatoração', order: 4 },

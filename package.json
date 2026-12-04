@@ -1,0 +1,38 @@
+{
+  "name": "bytecraft-solutions-web",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ByteCraft Solutions — Jogo educativo Web 3D de Programação Orientada a Objetos (POO) com Three.js, Cloudflare Worker + D1 e Painel Admin",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "python3 -m http.server 8080",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "npm run lint:js && npm run lint:css && npm run lint:html",
+    "lint:js": "eslint js worker/src tests",
+    "lint:js:fix": "eslint --fix js worker/src tests",
+    "lint:css": "stylelint \"style.css\"",
+    "lint:css:fix": "stylelint --fix \"style.css\"",
+    "lint:html": "htmlhint index.html",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm run test:coverage"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.2",
+    "globals": "^16.0.0",
+    "happy-dom": "^21.0.4",
+    "htmlhint": "^1.1.4",
+    "prettier": "^3.5.3",
+    "stylelint": "^16.18.0",
+    "stylelint-config-standard": "^38.0.0",
+    "vitest": "^5.1.2"
+  }
+}

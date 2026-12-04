@@ -79,7 +79,11 @@ export default {
       if (url.pathname === '/api/health' && request.method === 'GET') {
         const probe = await env.DB.prepare('SELECT 1 AS ok').first();
         return jsonResponse(
-          { status: 'ok', database: probe?.ok === 1 ? 'connected' : 'error', timestamp: new Date().toISOString() },
+          {
+            status: 'ok',
+            database: probe?.ok === 1 ? 'connected' : 'error',
+            timestamp: new Date().toISOString(),
+          },
           200,
           corsHeaders
         );
@@ -133,7 +137,10 @@ export default {
     } catch (err) {
       console.error('Worker error:', err);
       return jsonResponse(
-        { error: 'Erro interno no servidor de telemetria.', details: err?.message || 'Unknown error' },
+        {
+          error: 'Erro interno no servidor de telemetria.',
+          details: err?.message || 'Unknown error',
+        },
         500,
         corsHeaders
       );
@@ -259,13 +266,16 @@ async function handlePostEvents(request, env, corsHeaders) {
     const sucesso = toIntFlag(raw.sucesso);
     const tentativaNum = toFiniteNumber(raw.tentativaNum ?? raw.tentativa_num);
     const rawCat = sanitizeText(raw.categoriaErro || raw.categoria_erro, 40);
-    const categoriaErro = rawCat && VALID_ERROR_CATEGORIES.has(rawCat) ? rawCat : rawCat ? 'outro' : null;
+    const categoriaErro =
+      rawCat && VALID_ERROR_CATEGORIES.has(rawCat) ? rawCat : rawCat ? 'outro' : null;
     const descricaoErro = sanitizeText(raw.descricaoErro || raw.descricao_erro, 280);
     const dicaNivel = toFiniteNumber(raw.dicaNivel ?? raw.dica_nivel);
     const stageDurationMs = toFiniteNumber(raw.stageDurationMs ?? raw.stage_duration_ms);
     const sessionDurationMs = toFiniteNumber(raw.sessionDurationMs ?? raw.session_duration_ms) || 0;
     const validationMs = toFiniteNumber(raw.validationMs ?? raw.validation_ms);
-    const highContrast = toIntFlag(raw.accessibilityHighContrast ?? raw.accessibility?.highContrast);
+    const highContrast = toIntFlag(
+      raw.accessibilityHighContrast ?? raw.accessibility?.highContrast
+    );
     const largeFont = toIntFlag(raw.accessibilityLargeFont ?? raw.accessibility?.largeFont);
     const isTest = raw.isTest === true || raw.is_test === 1 || isLocalOrigin ? 1 : 0;
     const metadataJson = raw.metadata ? sanitizeText(JSON.stringify(raw.metadata), 1200) : null;
@@ -354,7 +364,11 @@ async function handlePostEvents(request, env, corsHeaders) {
   await env.DB.batch(statements);
 
   // Recalcula contadores agregados das sessões tocadas para manter consistência exata mesmo com retries
-  const touchedSessionIds = [...new Set(incoming.map((e) => sanitizeText(e?.sessionId || e?.session_id, 80)).filter(Boolean))];
+  const touchedSessionIds = [
+    ...new Set(
+      incoming.map((e) => sanitizeText(e?.sessionId || e?.session_id, 80)).filter(Boolean)
+    ),
+  ];
   if (touchedSessionIds.length > 0) {
     const recalcStatements = touchedSessionIds.map((sid) =>
       env.DB.prepare(
@@ -380,7 +394,9 @@ async function queryMetricsAndRecords(searchParams, env) {
   const from = sanitizeText(searchParams.get('from'), 40);
   const to = sanitizeText(searchParams.get('to'), 40);
   const limitRaw = Number(searchParams.get('limit') || 500);
-  const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(10, Math.round(limitRaw)), 2000) : 500;
+  const limit = Number.isFinite(limitRaw)
+    ? Math.min(Math.max(10, Math.round(limitRaw)), 2000)
+    : 500;
 
   const whereClauses = [];
   const binds = [];
@@ -476,13 +492,26 @@ function normalizeEventRow(row) {
     etapa: row.etapa,
     tipoEvento: row.tipo_evento,
     sucesso: row.sucesso === null || row.sucesso === undefined ? null : Boolean(row.sucesso),
-    tentativaNum: row.tentativa_num !== null && row.tentativa_num !== undefined ? Number(row.tentativa_num) : null,
+    tentativaNum:
+      row.tentativa_num !== null && row.tentativa_num !== undefined
+        ? Number(row.tentativa_num)
+        : null,
     categoriaErro: row.categoria_erro || null,
     descricaoErro: row.descricao_erro || null,
-    dicaNivel: row.dica_nivel !== null && row.dica_nivel !== undefined ? Number(row.dica_nivel) : null,
-    stageDurationMs: row.stage_duration_ms !== null && row.stage_duration_ms !== undefined ? Number(row.stage_duration_ms) : null,
-    sessionDurationMs: row.session_duration_ms !== null && row.session_duration_ms !== undefined ? Number(row.session_duration_ms) : null,
-    validationMs: row.validation_ms !== null && row.validation_ms !== undefined ? Number(row.validation_ms) : null,
+    dicaNivel:
+      row.dica_nivel !== null && row.dica_nivel !== undefined ? Number(row.dica_nivel) : null,
+    stageDurationMs:
+      row.stage_duration_ms !== null && row.stage_duration_ms !== undefined
+        ? Number(row.stage_duration_ms)
+        : null,
+    sessionDurationMs:
+      row.session_duration_ms !== null && row.session_duration_ms !== undefined
+        ? Number(row.session_duration_ms)
+        : null,
+    validationMs:
+      row.validation_ms !== null && row.validation_ms !== undefined
+        ? Number(row.validation_ms)
+        : null,
     accessibilityHighContrast: row.accessibility_high_contrast === 1,
     accessibilityLargeFont: row.accessibility_large_font === 1,
     isTest: Boolean(row.is_test),
@@ -494,15 +523,20 @@ function normalizeEventRow(row) {
 function computeKpis(sessions, events) {
   const totalSessions = sessions.length;
   const completedSessions = sessions.filter((s) => s.completed).length;
-  const phaseCompletionRate = totalSessions > 0 ? Number(((completedSessions / totalSessions) * 100).toFixed(1)) : 0;
+  const phaseCompletionRate =
+    totalSessions > 0 ? Number(((completedSessions / totalSessions) * 100).toFixed(1)) : 0;
 
   const durations = sessions.map((s) => s.totalDurationMs).filter((d) => d > 0);
-  const avgSessionDurationMs = durations.length > 0 ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : 0;
+  const avgSessionDurationMs =
+    durations.length > 0 ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : 0;
 
   const totalHints = events.filter((e) => e.tipoEvento === 'hint_opened').length;
-  const avgHintsPerSession = totalSessions > 0 ? Number((totalHints / totalSessions).toFixed(2)) : 0;
+  const avgHintsPerSession =
+    totalSessions > 0 ? Number((totalHints / totalSessions).toFixed(2)) : 0;
 
-  const validationTimes = events.map((e) => e.validationMs).filter((v) => typeof v === 'number' && Number.isFinite(v));
+  const validationTimes = events
+    .map((e) => e.validationMs)
+    .filter((v) => typeof v === 'number' && Number.isFinite(v));
   const avgValidationMs =
     validationTimes.length > 0
       ? Number((validationTimes.reduce((a, b) => a + b, 0) / validationTimes.length).toFixed(2))
@@ -510,7 +544,9 @@ function computeKpis(sessions, events) {
 
   const sessionsWithHighContrast = sessions.filter((s) => s.usedHighContrast).length;
   const sessionsWithLargeFont = sessions.filter((s) => s.usedLargeFont).length;
-  const sessionsWithAnyAccessibility = sessions.filter((s) => s.usedHighContrast || s.usedLargeFont).length;
+  const sessionsWithAnyAccessibility = sessions.filter(
+    (s) => s.usedHighContrast || s.usedLargeFont
+  ).length;
 
   const errorDistribution = {
     heranca_especializacao: 0,
@@ -520,7 +556,10 @@ function computeKpis(sessions, events) {
   };
   for (const ev of events) {
     if (ev.tipoEvento === 'attempt_error') {
-      const cat = ev.categoriaErro && errorDistribution[ev.categoriaErro] !== undefined ? ev.categoriaErro : 'outro';
+      const cat =
+        ev.categoriaErro && errorDistribution[ev.categoriaErro] !== undefined
+          ? ev.categoriaErro
+          : 'outro';
       errorDistribution[cat] += 1;
     }
   }
@@ -528,13 +567,16 @@ function computeKpis(sessions, events) {
   const phaseMetrics = PHASE_LIST.map((phase) => {
     const pEvents = events.filter((e) => e.fase === phase.id);
     const activeSet = new Set(pEvents.map((e) => e.sessionId));
-    const doneSet = new Set(pEvents.filter((e) => e.tipoEvento === 'phase_completed').map((e) => e.sessionId));
+    const doneSet = new Set(
+      pEvents.filter((e) => e.tipoEvento === 'phase_completed').map((e) => e.sessionId)
+    );
     return {
       fase: phase.id,
       title: phase.title,
       activeSessions: activeSet.size,
       completedSessions: doneSet.size,
-      completionRate: activeSet.size > 0 ? Number(((doneSet.size / activeSet.size) * 100).toFixed(1)) : 0,
+      completionRate:
+        activeSet.size > 0 ? Number(((doneSet.size / activeSet.size) * 100).toFixed(1)) : 0,
       errorsCount: pEvents.filter((e) => e.tipoEvento === 'attempt_error').length,
       hintsCount: pEvents.filter((e) => e.tipoEvento === 'hint_opened').length,
     };
@@ -543,12 +585,21 @@ function computeKpis(sessions, events) {
   const stageMetrics = STAGE_ORDER.map((stageId) => {
     const stageEvents = events.filter((e) => e.etapa === stageId);
     const completionType = stageId === 'reuniao_chefe' ? 'meeting_completed' : 'attempt_success';
-    const completedSet = new Set(stageEvents.filter((e) => e.tipoEvento === completionType).map((e) => `${e.sessionId}:${e.fase}`));
+    const completedSet = new Set(
+      stageEvents
+        .filter((e) => e.tipoEvento === completionType)
+        .map((e) => `${e.sessionId}:${e.fase}`)
+    );
     const attemptsToSuccess = stageEvents
       .filter((e) => e.tipoEvento === 'attempt_success' && typeof e.tentativaNum === 'number')
       .map((e) => e.tentativaNum);
     const stageDurations = stageEvents
-      .filter((e) => (e.tipoEvento === completionType || e.tipoEvento === 'validation_result') && typeof e.stageDurationMs === 'number' && e.stageDurationMs > 0)
+      .filter(
+        (e) =>
+          (e.tipoEvento === completionType || e.tipoEvento === 'validation_result') &&
+          typeof e.stageDurationMs === 'number' &&
+          e.stageDurationMs > 0
+      )
       .map((e) => e.stageDurationMs);
     const errorsCount = stageEvents.filter((e) => e.tipoEvento === 'attempt_error').length;
     const hintsCount = stageEvents.filter((e) => e.tipoEvento === 'hint_opened').length;
@@ -557,10 +608,15 @@ function computeKpis(sessions, events) {
       etapa: stageId,
       label: STAGE_LABELS[stageId] || stageId,
       completedSessions: completedSet.size,
-      completionRate: totalSessions > 0 ? Number(((Math.min(completedSet.size, totalSessions) / totalSessions) * 100).toFixed(1)) : 0,
+      completionRate:
+        totalSessions > 0
+          ? Number(((Math.min(completedSet.size, totalSessions) / totalSessions) * 100).toFixed(1))
+          : 0,
       avgAttemptsToSuccess:
         attemptsToSuccess.length > 0
-          ? Number((attemptsToSuccess.reduce((a, b) => a + b, 0) / attemptsToSuccess.length).toFixed(2))
+          ? Number(
+              (attemptsToSuccess.reduce((a, b) => a + b, 0) / attemptsToSuccess.length).toFixed(2)
+            )
           : 0,
       avgDurationMs:
         stageDurations.length > 0
@@ -585,7 +641,10 @@ function computeKpis(sessions, events) {
       highContrastSessions: sessionsWithHighContrast,
       largeFontSessions: sessionsWithLargeFont,
       anyAccessibilitySessions: sessionsWithAnyAccessibility,
-      usageRate: totalSessions > 0 ? Number(((sessionsWithAnyAccessibility / totalSessions) * 100).toFixed(1)) : 0,
+      usageRate:
+        totalSessions > 0
+          ? Number(((sessionsWithAnyAccessibility / totalSessions) * 100).toFixed(1))
+          : 0,
     },
     errorDistribution,
     phaseMetrics,

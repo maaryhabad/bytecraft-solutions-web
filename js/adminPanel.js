@@ -117,11 +117,17 @@ export class AdminPanel {
     }
 
     if (!cleanedUrl) {
-      this.setStatus('Informe a URL do Cloudflare Worker ou clique em "Abrir Modo Local (Offline)".', 'warning');
+      this.setStatus(
+        'Informe a URL do Cloudflare Worker ou clique em "Abrir Modo Local (Offline)".',
+        'warning'
+      );
       return;
     }
     if (!key) {
-      this.setStatus('Informe a chave administrativa (X-Admin-Key) configurada no Worker.', 'warning');
+      this.setStatus(
+        'Informe a chave administrativa (X-Admin-Key) configurada no Worker.',
+        'warning'
+      );
       return;
     }
 
@@ -146,7 +152,8 @@ export class AdminPanel {
           // Ignora erro ao ler resposta
         }
         this.setStatus(
-          serverMsg || 'Chave admin inválida (HTTP 401). Verifique o segredo ADMIN_KEY no Cloudflare Worker.',
+          serverMsg ||
+            'Chave admin inválida (HTTP 401). Verifique o segredo ADMIN_KEY no Cloudflare Worker.',
           'error'
         );
         return;
@@ -175,7 +182,10 @@ export class AdminPanel {
   loadLocalOnly() {
     this.mergeAndStoreDataset([], [], false);
     this.mode = 'local_only';
-    this.setStatus('Modo Local ativo: exibindo dados salvos no localStorage deste navegador.', 'warning');
+    this.setStatus(
+      'Modo Local ativo: exibindo dados salvos no localStorage deste navegador.',
+      'warning'
+    );
     this.render();
   }
 
@@ -232,7 +242,8 @@ export class AdminPanel {
       if (tipoEvento && ev.tipoEvento !== tipoEvento) return false;
       if (categoriaErro && ev.categoriaErro !== categoriaErro) return false;
       if (q) {
-        const hay = `${ev.sessionId} ${ev.fase || ''} ${ev.etapa} ${ev.tipoEvento} ${ev.categoriaErro || ''} ${ev.descricaoErro || ''}`.toLowerCase();
+        const hay =
+          `${ev.sessionId} ${ev.fase || ''} ${ev.etapa} ${ev.tipoEvento} ${ev.categoriaErro || ''} ${ev.descricaoErro || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -349,7 +360,10 @@ export class AdminPanel {
       await navigator.clipboard.writeText(txt);
       this.setStatus('Resumo (.txt) copiado para a área de transferência!', 'success');
     } catch {
-      this.setStatus('Não foi possível acessar a área de transferência automaticamente. Use "Baixar Relatório (.txt)".', 'warning');
+      this.setStatus(
+        'Não foi possível acessar a área de transferência automaticamente. Use "Baixar Relatório (.txt)".',
+        'warning'
+      );
     }
   }
 
@@ -377,7 +391,10 @@ export class AdminPanel {
         );
         return;
       } catch (err) {
-        this.setStatus(`Dados locais limpos, mas houve erro ao limpar no D1: ${err.message}`, 'warning');
+        this.setStatus(
+          `Dados locais limpos, mas houve erro ao limpar no D1: ${err.message}`,
+          'warning'
+        );
       }
     } else {
       this.loadLocalOnly();
@@ -834,7 +851,9 @@ export class AdminPanel {
     });
 
     this.root.querySelector('#btn-copy-txt').addEventListener('click', () => this.copySummaryTxt());
-    this.root.querySelector('#btn-clear-test').addEventListener('click', () => this.clearTestData());
+    this.root
+      .querySelector('#btn-clear-test')
+      .addEventListener('click', () => this.clearTestData());
 
     // Filtros
     this.root.querySelector('#filter-source').addEventListener('change', (e) => {

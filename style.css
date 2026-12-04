@@ -4,8 +4,8 @@
    ============================================================================ */
 
 :root {
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --surface-bg: #e5edf4;
   --surface-panel: rgba(251, 249, 245, 0.96);
@@ -197,7 +197,9 @@ select:focus-visible {
   border-radius: var(--radius-md);
   color: var(--ink-primary);
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease;
 }
 
 .fallback-station:hover {
@@ -298,7 +300,10 @@ body.high-contrast .brand-mark {
   font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .phase-tab:hover {
@@ -397,7 +402,10 @@ body.high-contrast .progress-step.done .step-dot {
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease;
 }
 
 .hud-btn:hover {
@@ -479,7 +487,7 @@ body.high-contrast .progress-step.done .step-dot {
   box-shadow: var(--shadow-soft);
   font-size: 0.85rem;
   font-weight: 700;
-  animation: popIn 0.2s ease;
+  animation: pop-in 0.2s ease;
 }
 
 .quick-nav {
@@ -506,7 +514,10 @@ body.high-contrast .progress-step.done .step-dot {
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease;
 }
 
 .btn:disabled {
@@ -639,8 +650,10 @@ body.high-contrast .btn-success {
   box-shadow: var(--shadow-soft);
   font-size: 0.84rem;
   font-weight: 600;
-  animation: slideIn 0.2s ease;
-  transition: opacity 0.24s ease, transform 0.24s ease;
+  animation: slide-in 0.2s ease;
+  transition:
+    opacity 0.24s ease,
+    transform 0.24s ease;
 }
 
 .toast.tone-success {
@@ -684,7 +697,7 @@ body.high-contrast .btn-success {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-modal);
   overflow: hidden;
-  animation: popIn 0.18s ease;
+  animation: pop-in 0.18s ease;
 }
 
 .modal-header {
@@ -1969,7 +1982,7 @@ body.high-contrast .mini-target-btn:hover {
 /* ============================================================================
    Animações e Responsividade
    ============================================================================ */
-@keyframes popIn {
+@keyframes pop-in {
   from {
     opacity: 0;
     transform: translateY(8px) scale(0.985);
@@ -1980,7 +1993,7 @@ body.high-contrast .mini-target-btn:hover {
   }
 }
 
-@keyframes slideIn {
+@keyframes slide-in {
   from {
     opacity: 0;
     transform: translateX(10px);
