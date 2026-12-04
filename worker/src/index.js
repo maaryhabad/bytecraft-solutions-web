@@ -95,6 +95,17 @@ export default {
         url.pathname === '/api/export' ||
         url.pathname === '/api/admin/data'
       ) {
+        if (!(env.ADMIN_KEY || '').trim()) {
+          return jsonResponse(
+            {
+              error:
+                'Segredo ADMIN_KEY ainda não configurado no Cloudflare Worker. Cadastre ADMIN_KEY em Settings > Variables and Secrets (Secret).',
+            },
+            503,
+            corsHeaders
+          );
+        }
+
         const authorized = await verifyAdminKey(request, env);
         if (!authorized) {
           return jsonResponse(

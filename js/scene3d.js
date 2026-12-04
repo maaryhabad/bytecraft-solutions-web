@@ -75,6 +75,18 @@ export class OfficeScene3D {
         beacon: null,
         ring: null,
       },
+      {
+        id: 'admin',
+        label: 'Central Admin (Telemetria)',
+        actionHint: 'Acessar Painel Admin',
+        position: new THREE.Vector3(6.2, 0, 2.4),
+        interactRadius: 2.5,
+        standPoint: new THREE.Vector3(4.6, 0, 2.4),
+        color: 0x6366f1,
+        meshGroup: null,
+        beacon: null,
+        ring: null,
+      },
     ];
 
     this.init();
@@ -116,6 +128,7 @@ export class OfficeScene3D {
     this.buildMeetingRoom();
     this.buildWorkstation();
     this.buildUmlBoardStation();
+    this.buildAdminTerminalStation();
     this.buildDecorProps();
     this.buildPlayerAvatar();
     this.buildWalkTargetMarker();
@@ -663,6 +676,157 @@ export class OfficeScene3D {
     const { beacon, ring } = this.createStationIndicators(station.color, 3.35);
     beacon.position.z = -0.8;
     ring.position.z = -0.4;
+    group.add(beacon, ring);
+    station.beacon = beacon;
+    station.ring = ring;
+    station.meshGroup = group;
+
+    this.scene.add(group);
+  }
+
+  createAdminTerminalTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 320;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, 512, 320);
+
+    // Barra superior índigo (acesso restrito)
+    ctx.fillStyle = '#4f46e5';
+    ctx.fillRect(0, 0, 512, 54);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 22px monospace';
+    ctx.fillText('CENTRAL ADMIN // ACESSO RESTRITO', 20, 35);
+
+    // Subtítulo e indicadores
+    ctx.fillStyle = '#a5b4fc';
+    ctx.font = '700 26px sans-serif';
+    ctx.fillText('Painel de Telemetria', 24, 108);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '18px monospace';
+    ctx.fillText('> Cloudflare D1 + KPIs', 24, 154);
+    ctx.fillText('> Exportacao: TXT / CSV / JSON', 24, 188);
+    ctx.fillText('> Autenticacao: ADMIN_KEY', 24, 222);
+
+    // Rodapé com instrução de interação
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(20, 252, 472, 44);
+    ctx.strokeStyle = '#6366f1';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(20, 252, 472, 44);
+
+    ctx.fillStyle = '#e0e7ff';
+    ctx.font = '700 18px monospace';
+    ctx.fillText('[E] ou Clique para abrir Painel Admin', 46, 280);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  buildAdminTerminalStation() {
+    const station = this.stations.find((s) => s.id === 'admin');
+    if (!station) return;
+
+    const group = new THREE.Group();
+    group.position.copy(station.position);
+
+    // Tapete técnico escuro delimitando a Central Admin
+    const techMat = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 0.03, 2.1),
+      new THREE.MeshStandardMaterial({ color: 0x263244, roughness: 0.92 })
+    );
+    techMat.position.set(0, 0.02, 0);
+    techMat.receiveShadow = true;
+    group.add(techMat);
+
+    // Grupo do totem/kiosk angulado em direção ao centro do escritório
+    const kiosk = new THREE.Group();
+    kiosk.rotation.y = -Math.PI / 2 - 0.35;
+
+    const chassisMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.25 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.35 });
+    const accentLedMat = new THREE.MeshStandardMaterial({
+      color: 0x6366f1,
+      emissive: 0x6366f1,
+      emissiveIntensity: 0.85,
+      roughness: 0.25,
+    });
+
+    // Base e corpo principal do totem servidor
+    const basePlinth = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.14, 0.88), trimMat);
+    basePlinth.position.set(0, 0.07, 0);
+    basePlinth.castShadow = true;
+    basePlinth.receiveShadow = true;
+    kiosk.add(basePlinth);
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.32, 0.68), chassisMat);
+    body.position.set(0, 0.8, 0);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    kiosk.add(body);
+
+    // Frisos de LED índigo laterais/frontais
+    for (let i = 0; i < 3; i += 1) {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.045, 0.04), accentLedMat);
+      strip.position.set(0, 0.42 + i * 0.18, 0.35);
+      kiosk.add(strip);
+    }
+
+    // Leitor de crachá/chave de acesso na bancada
+    const readerPad = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.22), trimMat);
+    readerPad.position.set(0.26, 1.49, 0.16);
+    kiosk.add(readerPad);
+
+    const readerLed = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.03, 0.04),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.9 })
+    );
+    readerLed.position.set(0.26, 1.53, 0.24);
+    kiosk.add(readerLed);
+
+    // Monitor elevado do Terminal Admin
+    const screenPost = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.38, 0.14), trimMat);
+    screenPost.position.set(0, 1.62, -0.06);
+    kiosk.add(screenPost);
+
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.72, 0.07), chassisMat);
+    bezel.position.set(0, 1.98, 0.02);
+    bezel.rotation.x = -0.14;
+    bezel.castShadow = true;
+    kiosk.add(bezel);
+
+    const adminScreenTex = this.createAdminTerminalTexture();
+    const screenMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.02, 0.62),
+      new THREE.MeshStandardMaterial({
+        map: adminScreenTex,
+        emissiveMap: adminScreenTex,
+        emissive: new THREE.Color(0xffffff),
+        emissiveIntensity: 0.5,
+        roughness: 0.25,
+      })
+    );
+    screenMesh.position.set(0, 1.98, 0.06);
+    screenMesh.rotation.x = -0.14;
+    kiosk.add(screenMesh);
+
+    group.add(kiosk);
+
+    // Hitbox interativa generosa
+    const hitMesh = this.createStationHitbox('admin', 2.2, 2.5, 2.2);
+    hitMesh.position.set(0, 1.25, 0);
+    group.add(hitMesh);
+
+    // Indicadores discretos (beacon um pouco menor e anel técnico)
+    const { beacon, ring } = this.createStationIndicators(station.color, 2.8);
+    beacon.scale.setScalar(0.72);
+    ring.userData.baseScale = 0.75;
+    ring.scale.set(0.75, 0.75, 1);
     group.add(beacon, ring);
     station.beacon = beacon;
     station.ring = ring;
@@ -1328,7 +1492,8 @@ export class OfficeScene3D {
       if (st.ring) {
         const active = this.nearestStation?.id === st.id || this.hoveredStation === st.id;
         st.ring.material.opacity = active ? 0.68 : 0.24;
-        const scale = active ? 1.06 + Math.sin(elapsed * 5) * 0.04 : 1.0;
+        const baseScale = st.ring.userData.baseScale || 1.0;
+        const scale = baseScale * (active ? 1.06 + Math.sin(elapsed * 5) * 0.04 : 1.0);
         st.ring.scale.set(scale, scale, 1);
       }
     }
@@ -1421,6 +1586,11 @@ export class OfficeScene3D {
               <span class="fallback-icon">📘</span>
               <strong>Quadro UML / Caderno</strong>
               <small>Briefing, diagrama UML e dicas graduais</small>
+            </button>
+            <button type="button" class="fallback-station fallback-station-admin" data-station="admin">
+              <span class="fallback-icon">🔐</span>
+              <strong>Central Admin (Telemetria)</strong>
+              <small>Acesso restrito com ADMIN_KEY (Alt + Shift + P)</small>
             </button>
           </div>
         </div>

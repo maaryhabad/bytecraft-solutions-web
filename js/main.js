@@ -5,7 +5,7 @@
  * - Cenário 3D (OfficeScene3D)
  * - Motor Pedagógico de POO (OopEngine — 3 fases completas)
  * - Telemetria e Persistência (TelemetryService)
- * - Painel Admin (AdminPanel — Ctrl + Shift + A)
+ * - Painel Admin (AdminPanel — Alt + Shift + P ou Terminal Admin no escritório 3D)
  * - HUD, Seletor de Fases, Acessibilidade e Modais
  */
 
@@ -244,15 +244,19 @@ class ByteCraftApp {
     }
 
     window.addEventListener('keydown', (e) => {
-      if (e.ctrlKey && e.shiftKey && e.code === 'KeyA') {
+      // Novos atalhos do Painel Admin (sem conflito com Ctrl+Shift+A do Chrome): F9, Alt + Shift + P ou Ctrl + Alt + P
+      const isPKey = e.code === 'KeyP' || e.key?.toLowerCase() === 'p';
+      const isAdminShortcut =
+        e.code === 'F9' ||
+        e.key === 'F9' ||
+        (((e.altKey && e.shiftKey) || (e.ctrlKey && e.altKey)) && isPKey);
+
+      if (isAdminShortcut) {
         e.preventDefault();
         if (this.adminPanel.isOpen) {
           this.adminPanel.close();
         } else {
-          this.closeAllModals();
-          this.activeModal = 'admin';
-          this.scene3d.pauseInput(true);
-          this.adminPanel.open();
+          this.openAdminPanel();
         }
         return;
       }
@@ -295,6 +299,13 @@ class ByteCraftApp {
     });
   }
 
+  openAdminPanel() {
+    this.closeAllModals();
+    this.activeModal = 'admin';
+    this.scene3d.pauseInput(true);
+    this.adminPanel.open();
+  }
+
   handleProximityChange(station) {
     this.nearestStation = station;
     if (!station) {
@@ -309,6 +320,10 @@ class ByteCraftApp {
   }
 
   handleStationInteraction(stationId) {
+    if (stationId === 'admin') {
+      this.openAdminPanel();
+      return;
+    }
     if (stationId === 'meeting') {
       this.openModal('meeting');
       return;
@@ -749,7 +764,10 @@ class ByteCraftApp {
   // ---------------------------------------------------------------------------
   // Modal 3: Estação de Trabalho — Terminal de POO (4 Etapas por Fase)
   // ---------------------------------------------------------------------------
-  renderWorkstationModal() {
+  renderWorkstationModal({ preserveScroll = false } = {}) {
+    const prevBody = this.dom.workstationModal.querySelector('.ws-body');
+    const savedScrollTop = preserveScroll && prevBody ? prevBody.scrollTop : 0;
+
     const data = this.engine.getPhaseData();
     const st = this.engine.getState();
     const activeStage = ['heranca_classes', 'atributos_metodos', 'encapsulamento', 'refatoracao'].includes(st.activeStage)
@@ -796,8 +814,15 @@ class ByteCraftApp {
           ${activeStage === 'encapsulamento' ? this.renderStage3Content() : ''}
           ${activeStage === 'refatoracao' ? this.renderStage4Content() : ''}
         </div>
+
+        ${this.renderWorkstationFooter(activeStage)}
       </div>
     `;
+
+    const newBody = this.dom.workstationModal.querySelector('.ws-body');
+    if (newBody) {
+      newBody.scrollTop = savedScrollTop;
+    }
 
     this.dom.workstationModal.querySelector('#ws-close').addEventListener('click', () => this.closeAllModals());
     this.dom.workstationModal.querySelector('#ws-open-hints').addEventListener('click', () => {
@@ -811,10 +836,104 @@ class ByteCraftApp {
       });
     });
 
+    this.dom.workstationModal.querySelectorAll('[data-ws-next-stage]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.engine.setActiveStage(btn.dataset.wsNextStage);
+        this.renderWorkstationModal();
+      });
+    });
+
+    this.dom.workstationModal.querySelectorAll('[data-ws-open-victory]').forEach((btn) => {
+      btn.addEventListener('click', () => this.openModal('victory'));
+    });
+
     if (activeStage === 'heranca_classes') this.bindStage1Events();
     if (activeStage === 'atributos_metodos') this.bindStage2Events();
     if (activeStage === 'encapsulamento') this.bindStage3Events();
     if (activeStage === 'refatoracao') this.bindStage4Events();
+  }
+
+  getStageNextAction(stageId) {
+    const st = this.engine.getState();
+    if (stageId === 'heranca_classes' && st.completedStages.heranca_classes) {
+      return { label: 'Ir para o próximo módulo →', nextStage: 'atributos_metodos' };
+    }
+    if (stageId === 'atributos_metodos' && st.completedStages.atributos_metodos) {
+      return { label: 'Ir para o próximo módulo →', nextStage: 'encapsulamento' };
+    }
+    if (stageId === 'encapsulamento' && st.completedStages.encapsulamento) {
+      return { label: 'Ir para o próximo módulo →', nextStage: 'refatoracao' };
+    }
+    if (stageId === 'refatoracao' && st.phaseCompleted) {
+      return { label: 'Ver Resumo da Entrega →', openVictory: true };
+    }
+    return null;
+  }
+
+  renderWorkstationFooter(activeStage) {
+    const data = this.engine.getPhaseData();
+    const st = this.engine.getState();
+    const fb = this.getPhaseFeedbackMap()[activeStage];
+    const nextAction = this.getStageNextAction(activeStage);
+    const hasSuccessBannerWithNext = Boolean(nextAction && fb && fb.type === 'success');
+
+    let statusText = '';
+    let validateBtnId = '';
+    let validateLabel = '';
+    let isDone = false;
+
+    if (activeStage === 'heranca_classes') {
+      isDone = Boolean(st.completedStages.heranca_classes);
+      const assignedCount = Object.keys(st.stage1Assignments || {}).length;
+      statusText = isDone
+        ? '✔ Etapa 1 concluída'
+        : `${assignedCount}/${data.stage1Entities.length} entidades classificadas`;
+      validateBtnId = 'btn-validate-s1';
+      validateLabel = 'Validar Modelagem';
+    } else if (activeStage === 'atributos_metodos') {
+      isDone = Boolean(st.completedStages.atributos_metodos);
+      const assignedCount = data.stage2Members.filter((m) => st.stage2Assignments[m.id]).length;
+      statusText = isDone
+        ? '✔ Etapa 2 concluída'
+        : `${assignedCount}/${data.stage2Members.length} atribuídos`;
+      validateBtnId = 'btn-validate-s2';
+      validateLabel = 'Validar Atributos e Métodos';
+    } else if (activeStage === 'encapsulamento') {
+      isDone = Boolean(st.completedStages.encapsulamento);
+      const assignedCount = Object.keys(st.stage3Assignments || {}).length;
+      statusText = isDone
+        ? '✔ Dados blindados com sucesso'
+        : `${assignedCount}/${data.stage3Members.length} visibilidades definidas`;
+      validateBtnId = 'btn-validate-s3';
+      validateLabel = data.stageCopy.s3Button;
+    } else {
+      isDone = Boolean(st.completedStages.refatoracao);
+      const selectedCount = Object.keys(st.stage4Selections || {}).length;
+      statusText = isDone
+        ? `✔ ${data.shortTitle} refatorada!`
+        : `${selectedCount}/${data.stage4Steps.length} decisões selecionadas`;
+      validateBtnId = 'btn-validate-s4';
+      validateLabel = 'Validar Refatoração e Entregar';
+    }
+
+    const fallbackNextBtn =
+      nextAction && !hasSuccessBannerWithNext
+        ? nextAction.openVictory
+          ? `<button type="button" class="btn btn-success" data-ws-open-victory="true">${escapeHtml(nextAction.label)}</button>`
+          : `<button type="button" class="btn btn-success" data-ws-next-stage="${nextAction.nextStage}">${escapeHtml(nextAction.label)}</button>`
+        : '';
+
+    return `
+      <footer class="modal-footer ws-footer">
+        <span class="stage-status-chip ${isDone ? 'is-done' : ''}">${escapeHtml(statusText)}</span>
+        <div class="footer-right-group">
+          <button type="button" class="btn ${isDone ? 'btn-secondary' : 'btn-primary'}" id="${validateBtnId}">
+            ${escapeHtml(validateLabel)}
+          </button>
+          ${fallbackNextBtn}
+        </div>
+      </footer>
+    `;
   }
 
   // --- Etapa 1 ---
@@ -823,6 +942,7 @@ class ByteCraftApp {
     const st = this.engine.getState();
     const fb = this.getPhaseFeedbackMap().heranca_classes;
     const labels = data.stageCopy.s1RoleLabels;
+    const nextAction = this.getStageNextAction('heranca_classes');
 
     return `
       <div class="stage-intro">
@@ -830,7 +950,7 @@ class ByteCraftApp {
         <p>${escapeHtml(data.stageCopy.s1Desc)}</p>
       </div>
 
-      ${fb ? this.renderFeedbackBox(fb) : ''}
+      ${fb ? this.renderFeedbackBox(fb, nextAction) : ''}
 
       <div class="entity-grid">
         ${data.stage1Entities
@@ -852,14 +972,6 @@ class ByteCraftApp {
           })
           .join('')}
       </div>
-
-      <div class="stage-footer-bar">
-        <span class="stage-status-chip">${st.completedStages.heranca_classes ? '✔ Etapa concluída' : 'Classifique as 6 entidades e valide'}</span>
-        <div class="footer-right-group">
-          <button type="button" class="btn btn-primary" id="btn-validate-s1">Validar Modelagem</button>
-          ${st.completedStages.heranca_classes ? '<button type="button" class="btn btn-success" id="btn-next-from-s1">Avançar para Etapa 2 →</button>' : ''}
-        </div>
-      </div>
     `;
   }
 
@@ -869,7 +981,7 @@ class ByteCraftApp {
       btn.addEventListener('click', () => {
         const fb = this.engine.assignStage1Role(btn.dataset.s1Entity, btn.dataset.s1Role);
         if (fb) fbMap.heranca_classes = fb;
-        this.renderWorkstationModal();
+        this.renderWorkstationModal({ preserveScroll: true });
       });
     });
 
@@ -886,16 +998,8 @@ class ByteCraftApp {
         this.syncSceneProgress(true);
         this.showToast('Etapa 1 concluída! Servidor #1 estabilizado no escritório 3D.', 'success');
       }
-      this.renderWorkstationModal();
+      this.renderWorkstationModal({ preserveScroll: false });
     });
-
-    const nextBtn = this.dom.workstationModal.querySelector('#btn-next-from-s1');
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        this.engine.setActiveStage('atributos_metodos');
-        this.renderWorkstationModal();
-      });
-    }
   }
 
   // --- Etapa 2 ---
@@ -904,6 +1008,7 @@ class ByteCraftApp {
     const st = this.engine.getState();
     const fb = this.getPhaseFeedbackMap().atributos_metodos;
     const unassigned = data.stage2Members.filter((m) => !st.stage2Assignments[m.id]);
+    const nextAction = this.getStageNextAction('atributos_metodos');
 
     return `
       <div class="stage-intro">
@@ -911,7 +1016,7 @@ class ByteCraftApp {
         <p>${escapeHtml(data.stageCopy.s2Desc)}</p>
       </div>
 
-      ${fb ? this.renderFeedbackBox(fb) : ''}
+      ${fb ? this.renderFeedbackBox(fb, nextAction) : ''}
 
       <div class="stage2-pool">
         <div class="pool-header">
@@ -921,7 +1026,7 @@ class ByteCraftApp {
         <div class="member-chips-grid">
           ${
             unassigned.length === 0
-              ? '<div class="pool-complete">Todos os atributos e métodos foram atribuídos corretamente! Clique em <strong>Validar Etapa 2</strong>.</div>'
+              ? '<div class="pool-complete">Todos os atributos e métodos foram atribuídos corretamente! Clique em <strong>Validar Atributos e Métodos</strong> abaixo.</div>'
               : unassigned
                   .map(
                     (m) => `
@@ -977,14 +1082,6 @@ class ByteCraftApp {
           })
           .join('')}
       </div>
-
-      <div class="stage-footer-bar">
-        <span class="stage-status-chip">${st.completedStages.atributos_metodos ? '✔ Etapa concluída' : `${data.stage2Members.length - unassigned.length}/${data.stage2Members.length} atribuídos`}</span>
-        <div class="footer-right-group">
-          <button type="button" class="btn btn-primary" id="btn-validate-s2">Validar Atributos e Métodos</button>
-          ${st.completedStages.atributos_metodos ? '<button type="button" class="btn btn-success" id="btn-next-from-s2">Avançar para Etapa 3 →</button>' : ''}
-        </div>
-      </div>
     `;
   }
 
@@ -999,7 +1096,7 @@ class ByteCraftApp {
         message: res.message,
         validationMs: res.validationMs,
       };
-      this.renderWorkstationModal();
+      this.renderWorkstationModal({ preserveScroll: true });
     };
 
     this.dom.workstationModal.querySelectorAll('[data-select-member]').forEach((card) => {
@@ -1007,7 +1104,7 @@ class ByteCraftApp {
         if (e.target.closest('[data-quick-member]')) return;
         const id = card.dataset.selectMember;
         this.selectedStage2MemberId = this.selectedStage2MemberId === id ? null : id;
-        this.renderWorkstationModal();
+        this.renderWorkstationModal({ preserveScroll: true });
       });
     });
 
@@ -1037,16 +1134,8 @@ class ByteCraftApp {
         this.syncSceneProgress(true);
         this.showToast('Etapa 2 concluída! A maquete 3D da mesa já está estabilizada!', 'success');
       }
-      this.renderWorkstationModal();
+      this.renderWorkstationModal({ preserveScroll: false });
     });
-
-    const nextBtn = this.dom.workstationModal.querySelector('#btn-next-from-s2');
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        this.engine.setActiveStage('encapsulamento');
-        this.renderWorkstationModal();
-      });
-    }
   }
 
   // --- Etapa 3 ---
@@ -1055,6 +1144,7 @@ class ByteCraftApp {
     const st = this.engine.getState();
     const fb = this.getPhaseFeedbackMap().encapsulamento;
     const resultById = new Map((fb?.results || []).map((r) => [r.id, r]));
+    const nextAction = this.getStageNextAction('encapsulamento');
 
     return `
       <div class="stage-intro">
@@ -1062,7 +1152,7 @@ class ByteCraftApp {
         <p>${escapeHtml(data.stageCopy.s3Desc)}</p>
       </div>
 
-      ${fb ? this.renderFeedbackBox(fb) : ''}
+      ${fb ? this.renderFeedbackBox(fb, nextAction) : ''}
 
       <div class="encap-list">
         ${data.stage3Members
@@ -1090,14 +1180,6 @@ class ByteCraftApp {
           })
           .join('')}
       </div>
-
-      <div class="stage-footer-bar">
-        <span class="stage-status-chip">${st.completedStages.encapsulamento ? '✔ Dados blindados com sucesso' : 'Defina as 6 visibilidades e execute a auditoria'}</span>
-        <div class="footer-right-group">
-          <button type="button" class="btn btn-primary" id="btn-validate-s3">${escapeHtml(data.stageCopy.s3Button)}</button>
-          ${st.completedStages.encapsulamento ? '<button type="button" class="btn btn-success" id="btn-next-from-s3">Avançar para Etapa 4 →</button>' : ''}
-        </div>
-      </div>
     `;
   }
 
@@ -1106,7 +1188,7 @@ class ByteCraftApp {
     this.dom.workstationModal.querySelectorAll('[data-s3-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.engine.assignStage3Visibility(btn.dataset.s3Id, btn.dataset.s3Vis);
-        this.renderWorkstationModal();
+        this.renderWorkstationModal({ preserveScroll: true });
       });
     });
 
@@ -1123,16 +1205,8 @@ class ByteCraftApp {
         this.syncSceneProgress(true);
         this.showToast('Etapa 3 concluída! Encapsulamento aprovado na auditoria.', 'success');
       }
-      this.renderWorkstationModal();
+      this.renderWorkstationModal({ preserveScroll: false });
     });
-
-    const nextBtn = this.dom.workstationModal.querySelector('#btn-next-from-s3');
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        this.engine.setActiveStage('refatoracao');
-        this.renderWorkstationModal();
-      });
-    }
   }
 
   // --- Etapa 4 ---
@@ -1141,6 +1215,7 @@ class ByteCraftApp {
     const st = this.engine.getState();
     const fb = this.getPhaseFeedbackMap().refatoracao;
     const stepResMap = new Map((fb?.stepResults || []).map((r) => [r.stepId, r]));
+    const nextAction = this.getStageNextAction('refatoracao');
 
     return `
       <div class="stage-intro">
@@ -1148,7 +1223,7 @@ class ByteCraftApp {
         <p>${escapeHtml(data.stageCopy.s4Desc)}</p>
       </div>
 
-      ${fb ? this.renderFeedbackBox(fb) : ''}
+      ${fb ? this.renderFeedbackBox(fb, nextAction) : ''}
 
       <div class="code-compare-grid">
         <div class="code-pane">
@@ -1188,14 +1263,6 @@ class ByteCraftApp {
           })
           .join('')}
       </div>
-
-      <div class="stage-footer-bar">
-        <span class="stage-status-chip">${st.completedStages.refatoracao ? `✔ ${data.shortTitle} refatorada!` : 'Complete as 3 decisões de refatoração e valide'}</span>
-        <div class="footer-right-group">
-          <button type="button" class="btn btn-primary" id="btn-validate-s4">Validar Refatoração e Entregar</button>
-          ${st.phaseCompleted ? '<button type="button" class="btn btn-success" id="btn-open-victory">Ver Resumo da Entrega</button>' : ''}
-        </div>
-      </div>
     `;
   }
 
@@ -1204,7 +1271,7 @@ class ByteCraftApp {
     this.dom.workstationModal.querySelectorAll('[data-s4-step]').forEach((input) => {
       input.addEventListener('change', () => {
         this.engine.selectStage4Option(input.dataset.s4Step, input.value);
-        this.renderWorkstationModal();
+        this.renderWorkstationModal({ preserveScroll: true });
       });
     });
 
@@ -1226,23 +1293,30 @@ class ByteCraftApp {
           return;
         }
       }
-      this.renderWorkstationModal();
+      this.renderWorkstationModal({ preserveScroll: false });
     });
-
-    const victoryBtn = this.dom.workstationModal.querySelector('#btn-open-victory');
-    if (victoryBtn) {
-      victoryBtn.addEventListener('click', () => this.openModal('victory'));
-    }
   }
 
-  renderFeedbackBox(fb) {
+  renderFeedbackBox(fb, nextAction = null) {
+    const showAction = fb.type === 'success' && nextAction;
+    const actionBtnHtml = showAction
+      ? nextAction.openVictory
+        ? `<button type="button" class="btn btn-success feedback-next-btn" data-ws-open-victory="true">${escapeHtml(nextAction.label)}</button>`
+        : `<button type="button" class="btn btn-success feedback-next-btn" data-ws-next-stage="${nextAction.nextStage}">${escapeHtml(nextAction.label)}</button>`
+      : '';
+
     return `
       <div class="feedback-callout tone-${fb.type}" role="status" aria-live="polite">
-        <div class="feedback-callout-head">
-          <strong>${escapeHtml(fb.title)}</strong>
-          ${typeof fb.validationMs === 'number' ? `<span class="validation-tag">validação: ${fb.validationMs.toFixed(1)} ms</span>` : ''}
+        <div class="feedback-callout-main">
+          <div class="feedback-callout-content">
+            <div class="feedback-callout-head">
+              <strong>${escapeHtml(fb.title)}</strong>
+              ${typeof fb.validationMs === 'number' ? `<span class="validation-tag">validação: ${fb.validationMs.toFixed(1)} ms</span>` : ''}
+            </div>
+            <p>${escapeHtml(fb.message)}</p>
+          </div>
+          ${actionBtnHtml ? `<div class="feedback-callout-action">${actionBtnHtml}</div>` : ''}
         </div>
-        <p>${escapeHtml(fb.message)}</p>
         ${
           fb.details && fb.details.length
             ? `<ul class="feedback-list">${fb.details.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>`

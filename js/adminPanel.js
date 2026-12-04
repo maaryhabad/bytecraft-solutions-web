@@ -1,7 +1,7 @@
 /**
  * ByteCraft Solutions — Painel Admin de Telemetria e Exportação
  *
- * Acesso discreto via Ctrl + Shift + A.
+ * Acesso via Terminal Admin físico no escritório 3D ou atalho Alt + Shift + P (Ctrl + Alt + P).
  * Consulta dados autenticados via X-Admin-Key no Cloudflare Worker + D1,
  * com suporte a fallback/mescla com dados locais do navegador (localStorage).
  */
@@ -137,8 +137,18 @@ export class AdminPanel {
         headers: { 'X-Admin-Key': this.adminKey },
       });
 
-      if (response.status === 401) {
-        this.setStatus('Chave admin inválida (HTTP 401). Verifique o segredo ADMIN_KEY no Cloudflare Worker.', 'error');
+      if (response.status === 401 || response.status === 503) {
+        let serverMsg = '';
+        try {
+          const errJson = await response.json();
+          serverMsg = errJson?.error || '';
+        } catch {
+          // Ignora erro ao ler resposta
+        }
+        this.setStatus(
+          serverMsg || 'Chave admin inválida (HTTP 401). Verifique o segredo ADMIN_KEY no Cloudflare Worker.',
+          'error'
+        );
         return;
       }
 

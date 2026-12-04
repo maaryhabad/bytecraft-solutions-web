@@ -16,7 +16,7 @@ Projeto estruturado para atender à **Atividade Extensionista III (Análise)** d
 - **Caderno do Trainee (`C`):** acessível a qualquer momento em todas as fases com briefing/requisitos, **diagrama UML atualizado ao vivo** e **dicas graduais** (3 níveis por etapa com registro automático na telemetria).
 - **Acessibilidade:** controles integrados no HUD para **Alto Contraste** e **Aumento de Fonte**, persistidos e registrados na telemetria.
 - **Telemetria Automática + Fallback Local:** coleta `sessionId`, timestamps ISO, eventos (`session_start`, `meeting_completed`, `hint_opened`, `attempt_error`, `attempt_success`, `validation_result`, `phase_completed`, `accessibility_toggled`), categorias de erro (`heranca_especializacao`, `encapsulamento_visibilidade`, `refatoracao_duplicacao`, `outro`), tempo por etapa/sessão e `validationMs`. Envia de forma assíncrona via `fetch(..., { keepalive: true })` e `sendBeacon`, mantendo fila de reenvio automático em `localStorage`.
-- **Painel Admin Discreto (`Ctrl + Shift + A`):** autenticação por `X-Admin-Key`, KPIs consolidados, filtros, tabelas de sessões/eventos, mescla automática com dados locais, exportação em **`.txt`**, **`.csv`**, **`.json`**, cópia rápida do resumo e limpeza de dados de teste.
+- **Painel Admin (`F9`, `Alt + Shift + P` ou Terminal Admin no escritório 3D):** acessível caminhando/clicando no totem **Central Admin (Telemetria)** no canto inferior direito do escritório 3D (ou pelos atalhos `F9` / `Alt + Shift + P` / `Ctrl + Alt + P`), com autenticação por `X-Admin-Key`, KPIs consolidados, filtros, tabelas de sessões/eventos, mescla automática com dados locais, exportação em **`.txt`**, **`.csv`**, **`.json`**, cópia rápida do resumo e limpeza de dados de teste.
 
 ---
 
@@ -31,9 +31,9 @@ Projeto estruturado para atender à **Atividade Extensionista III (Análise)** d
 │   ├── config.js            # URL do Cloudflare Worker, endpoints e configurações do jogo
 │   ├── main.js              # Orquestrador principal (HUD, modais, atalhos e acessibilidade)
 │   ├── scene3d.js           # Cenário 3D low-poly (Three.js), controles e feedback visual
-│   ├── oopEngine.js         # Motor pedagógico da Fase 1 ("O caos no PetShop") e UML ao vivo
+│   ├── oopEngine.js         # Motor pedagógico das Fases 1, 2 e 3 e UML ao vivo
 │   ├── telemetry.js         # Coleta de métricas, fila em localStorage e envio assíncrono
-│   └── adminPanel.js        # Painel Admin (Ctrl + Shift + A), KPIs, filtros e exportações
+│   └── adminPanel.js        # Painel Admin (Alt + Shift + P / Terminal 3D), KPIs e exportações
 └── worker/
     ├── package.json         # Scripts do Wrangler
     ├── wrangler.toml        # Configuração do Cloudflare Worker e binding do D1
@@ -58,7 +58,7 @@ npx serve . -l 8080
 
 Acesse `http://localhost:8080` no navegador.
 
-> **Dica:** mesmo sem o Cloudflare Worker configurado, o jogo funciona 100% no navegador gravando toda a telemetria em `localStorage`. Pressione **`Ctrl + Shift + A`** e clique em **"Abrir Modo Local (Offline)"** para validar o Painel Admin e as exportações.
+> **Dica:** mesmo sem o Cloudflare Worker configurado, o jogo funciona 100% no navegador gravando toda a telemetria em `localStorage`. Clique no totem **Central Admin** no canto inferior direito do escritório 3D (ou pressione **`Alt + Shift + P`**) e clique em **"Abrir Modo Local (Offline)"** para validar o Painel Admin e as exportações.
 
 ---
 
@@ -170,7 +170,7 @@ git push origin main
 
 ## 6. Uso do Painel Admin e Exportação de Dados
 
-1. Com o jogo aberto no navegador, pressione **`Ctrl + Shift + A`**.
+1. Com o jogo aberto no navegador, clique/caminhe até o totem **Central Admin (Telemetria)** no canto inferior direito do escritório 3D ou pressione **`F9`** (também funciona com **`Alt + Shift + P`** ou **`Ctrl + Alt + P`**).
 2. Informe a **URL do Cloudflare Worker** (já preenchida a partir de `js/config.js`) e sua **`ADMIN_KEY`**, depois clique em **Conectar ao Cloudflare D1**.
 3. Utilize os filtros (Origem, Etapa, Tipo de Evento, Categoria de Erro, Busca) e as abas (**KPIs e Análises**, **Sessões**, **Eventos**).
 4. Use os botões de ação para a entrega da Atividade Extensionista III:
